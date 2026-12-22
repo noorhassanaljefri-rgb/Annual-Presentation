@@ -1,587 +1,171 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="no-gsap">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>الأداء التشغيلي 2026</title>
-<meta name="claude:search" content="عرض سنوي بهوية سابتكو الذهبية مع صور سينمائية لحافلات جدة سينمائي للأداء التشغيلي لعام 2026 لمشروع نقل عام بالحافلات، بأسلوب صفحة تمرير غامرة. خلفية داكنة فخمة بلمسات ذهبية، ومجسم ثلاثي الأبعاد لأعمدة الركاب الشهرية يدور مع التمرير، وأرقام الركاب والإيراد والمخالفات، ولوحة مؤشرات تفاعلية بمخططات أعمدة وخطوط ومرشحات للفترة، والشبكة والأسطول والفريق والمرافق، والإنجازات والتحديات والمقترحات. يشبه التقارير السنوية الرقمية وصفحات المنتجات التفاعلية.">
+<meta name="claude:search" content="تجربة تفاعلية ثلاثية الأبعاد للعرض السنوي للأداء التشغيلي لعام 2026 لمشروع حافلات جدة. شعار ذهبي ثلاثي الأبعاد يتحرك ويتغير مع التمرير ويمكن سحبه وتدويره، فوق أجواء داكنة مضيئة. لوحة مؤشرات تفاعلية لمقارنة 2025 و2026 في الركاب والإيراد والمخالفات، مع الأسطول والفريق والمرافق والإنجازات. يشبه التقارير السنوية الرقمية والأفلام التفاعلية للشركات.">
+<meta name="description" content="العرض السنوي التفاعلي للأداء التشغيلي 2026 · سابتكو، مشروع حافلات جدة">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;600;800&family=IBM+Plex+Sans+Arabic:wght@400;500&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:dark;--bg:#0b0a09;--bg2:#14120f;--ink:#f3ece1;--mut:#a59c8e;--gold:#d4a95c;--gold2:#a77b35;--line:#2a2621;--red:#e07a5f}
-*{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;overflow-x:clip}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
-h1,h2,h3,.num{font-family:Alexandria,"IBM Plex Sans Arabic",sans-serif;line-height:1.1;margin:0}
-section{position:relative;padding:110px clamp(18px,5vw,64px);max-width:1240px;margin:auto}
-.k{color:var(--gold);font-size:14px;margin-bottom:14px;display:block}
-h2.t{font-size:clamp(30px,5vw,52px);font-weight:600;max-width:860px}
-.lead{color:var(--mut);max-width:640px;margin:18px 0 0}
-.rv{opacity:0;transform:translateY(40px)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
-</style>
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
+<div class="loader" aria-hidden="true"><div><img src="img/logo.webp" alt=""><p>جاري تجهيز التجربة ثلاثية الأبعاد</p></div></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="fallback" aria-hidden="true"></div>
+<div class="prog" id="prog"></div>
+<header class="top"><img src="img/logo.webp" alt="سابتكو SAPTCO"><span class="yr" id="topyr"></span></header>
+<nav class="dots" id="dots" aria-label="أقسام العرض"></nav>
 
-<style>
-#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-nav{position:fixed;top:0;inset-inline:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px clamp(18px,5vw,64px);font-size:14px;background:linear-gradient(#0b0a09ee,#0b0a0900)}
-nav .logo{height:34px;width:auto;display:block}
-nav div{display:flex;gap:8px;overflow-x:auto}
-nav a{color:var(--ink);text-decoration:none;border:1px solid #ffffff2a;padding:8px 14px;border-radius:99px;white-space:nowrap;flex:none}
-@media(max-width:760px){nav div{display:none}}
-.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:13vh;padding-top:90px;z-index:1;overflow-x:clip}
-.hbus{position:relative;width:min(100%,760px);margin-inline-start:auto;margin-bottom:-2vh}
-.hbus::after{content:"";position:absolute;inset:auto 6% -4% 6%;height:22%;background:radial-gradient(closest-side,#d4a95c55,transparent);z-index:-1;filter:blur(8px)}
-.hbus img{width:100%;height:auto;display:block;filter:drop-shadow(0 30px 40px #000)}
-
-.hero h1{font-size:clamp(50px,10.5vw,146px);font-weight:800}
-.hero h1 span{display:block;color:var(--gold);font-weight:300}
-.hero p{max-width:540px;color:var(--mut);margin:24px 0 0}
-.hint{position:absolute;bottom:4vh;inset-inline-start:clamp(18px,5vw,64px);font-size:13px;color:var(--mut)}
-main{position:relative;z-index:1}
-</style>
-<canvas id="gl"></canvas>
-<nav><img class="logo" src="img/logo.webp" alt="سابتكو SAPTCO"><div><a href="#kpi">المؤشرات</a><a href="#rev">الإيراد</a><a href="#net">الشبكة</a><a href="#team">الفريق</a><a href="#fac">المرافق</a><a href="#ach">الإنجازات</a></div></nav>
 <main>
-<section class="hero">
-<div class="htx">
-<span class="k">سابتكو · مشروع حافلات جدة · العرض السنوي</span>
-<h1>الأداء التشغيلي<span>لعام 2026</span></h1>
-<p>سنة تجاوز فيها عدد الركاب حصيلة عام 2025 كاملاً قبل نهاية نوفمبر، وانخفضت فيها المخالفات بأكثر من 90٪.</p>
-</div>
-<div class="hint">مرّر للأسفل ↓</div>
+<section class="hero" data-scene="hero" data-stage data-nav="البداية" id="start">
+ <div class="in">
+  <span class="k rv" id="org"></span>
+  <h1 class="rv">الأداء التشغيلي<span id="yearTxt">لعام 2026</span></h1>
+  <p class="rv">سنة تجاوز فيها عدد الركاب حصيلة عام 2025 كاملاً قبل نهاية نوفمبر، وانخفضت فيها قيمة المخالفات بأكثر من 90٪.</p>
+ </div>
+ <div class="hint rv"><span><b>اسحب</b> الشعار لتدويره</span><span><b>اضغط</b> عليه لتحريك النجمة</span><span><b>مرّر</b> لبدء العرض ↓</span></div>
 </section>
 
-<style>
-.big{min-height:100svh;display:grid;align-content:center}
-.big .num{font-size:clamp(80px,19vw,250px);font-weight:800;color:var(--gold);letter-spacing:-.03em}
-.big .num small{font-size:.32em;font-weight:300;margin-inline-start:12px;color:var(--ink)}
-.big h2{font-size:clamp(26px,4vw,46px);font-weight:600;max-width:800px;margin-top:10px}
-.cmp{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:28px;color:var(--mut);font-size:15px}
-.cmp b{display:block;font-family:Alexandria;font-size:26px;color:var(--ink);font-weight:600}
-</style>
-<style>
-.pb{position:relative;z-index:1;overflow:hidden;isolation:isolate}
-.pb>.pbi{position:absolute;inset:-12% 0;width:100%;height:124%;object-fit:cover;z-index:-2}
-.pb::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(270deg,#0b0a09 0%,#0b0a09d9 38%,#0b0a0966 75%,#0b0a0933),linear-gradient(0deg,#0b0a09 0%,transparent 30%,transparent 75%,#0b0a09 100%)}
-@media(max-width:700px){.pb:not(.end-pb)::before{background:linear-gradient(0deg,#0b0a09 0%,#0b0a09cc 45%,#0b0a09b3 80%,#0b0a09 100%)}}
-.xp{position:relative;z-index:1;height:clamp(420px,82svh,820px);margin:40px auto 0;overflow:hidden;clip-path:inset(12% 14% 12% 14% round 28px)}
-.xp img{width:100%;height:120%;object-fit:cover;display:block;transform:translateY(-8%)}
-.xp::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0b0a09 0%,#0b0a0900 40%)}
-.xp figcaption{position:absolute;z-index:2;bottom:clamp(24px,6vh,64px);inset-inline-start:clamp(18px,5vw,64px);max-width:620px}
-.xp figcaption b{display:block;font-family:Alexandria;font-size:clamp(30px,5vw,64px);font-weight:800;line-height:1.05}
-.xp figcaption span{color:var(--gold);font-size:15px}
-@media (prefers-reduced-motion:reduce){.xp{clip-path:none}}
-</style>
-<div class="pb"><img class="pbi" src="img/board.webp" srcset="img/board-s.webp 900w, img/board.webp 1920w" sizes="100vw" alt="ركاب يصعدون إلى حافلة جدة في محطة" loading="lazy" decoding="async">
-<section class="big" id="ride">
-<span class="k rv">إجمالي الركاب · يناير إلى نوفمبر</span>
-<div class="num rv"><span data-to="4.48" data-d="2">0</span><small>مليون راكب</small></div>
-<h2 class="rv">نمو 14.1٪ عن الفترة نفسها من 2025، بزيادة 553 ألف راكب</h2>
-<div class="cmp rv">
-<div><b>4,477,012</b>ركاب 2026 حتى نوفمبر</div>
-<div><b>3,923,837</b>ركاب 2025 للفترة نفسها</div>
-<div><b>4,328,919</b>ركاب 2025 للسنة كاملة</div>
-</div>
-</section>
-</div>
-
-
-<style>
-.dash{max-width:1320px}
-.bar-f{position:sticky;top:78px;z-index:4;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:34px 0 26px;padding:12px;border:1px solid var(--line);border-radius:16px;background:#0b0a09e6;backdrop-filter:blur(10px)}
-.seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--bg2);flex-wrap:wrap}
-.seg button{font:inherit;font-size:14px;color:var(--mut);background:none;border:0;border-radius:9px;padding:10px 14px;min-height:44px;cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--gold);color:#140f06;font-weight:500}
-.seg button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.bar-f small{color:var(--mut);font-size:13px}
-@media(max-width:700px){.bar-f{position:static}.seg button{padding:8px 11px;font-size:13px}}
-.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
-.kc{position:relative;border:1px solid var(--line);border-radius:20px;background:linear-gradient(180deg,#17140f,#0e0c0a);padding:22px 22px 0;overflow:hidden;min-height:250px;display:flex;flex-direction:column}
-.kc h3{font-size:16px;font-weight:600;color:var(--mut)}
-.kc h3 b{color:var(--gold);font-weight:600}
-.kc .num{font-size:clamp(36px,3.6vw,50px);white-space:nowrap;font-weight:800;margin:10px 0 4px}
-.kc p{margin:0;font-size:13.5px;color:var(--mut);line-height:1.6}
-.kc p b{color:var(--ink);font-weight:500}
-.kc .sp{height:86px;margin:auto -22px 0}
-.kc .na{color:#8f877b;font-size:22px;font-weight:600}
-.up{color:#9fd49a}.dn{color:var(--red)}
-.cards{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;margin-top:16px}
-.cd{grid-column:span 12;border:1px solid var(--line);border-radius:20px;background:#100e0bee;padding:22px clamp(14px,2vw,26px) 16px}
-@media(min-width:1000px){.cd.h{grid-column:span 6}}
-.cd header{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:flex-start}
-.cd h3{font-size:20px;font-weight:600}
-.cd .sub{color:var(--mut);font-size:14px;margin:6px 0 0}
-.ch{height:380px;width:100%;margin-top:10px}
-.ch.s{height:330px}
-#c-ann{height:340px}@media(max-width:759px){#c-ann{height:640px}}
-.tot{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:10px;padding-top:12px;border-top:1px solid var(--line);font-size:13.5px;color:var(--mut)}
-.tot b{font-family:Alexandria;font-weight:600;color:var(--ink);font-size:17px;margin-inline-start:6px}
-.miss{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#d9c9a8;border:1px dashed #a77b3599;border-radius:99px;padding:3px 10px}
-.src{font-size:12.5px;color:#8f877b;margin-top:8px}
-</style>
-<figure class="xp" id="xp1"><img class="" src="img/stop.webp" srcset="img/stop-s.webp 900w, img/stop.webp 1920w" sizes="100vw" alt="حافلة جدة عند محطة إسكان الجوهرة وقت الغروب" loading="lazy" decoding="async"><figcaption><span>حافلات جدة · 2026</span><b>شبكة تخدم المدينة كل يوم</b></figcaption></figure>
-<section class="dash" id="kpi">
-<span class="k rv">لوحة مؤشرات الأداء</span>
-<h2 class="t rv">نظرة عامة: مقارنة 2025 و2026</h2>
-
-<div class="bar-f">
-<div class="seg" role="group" aria-label="الفترة" id="per">
-<button data-p="all" aria-pressed="true">يناير إلى نوفمبر</button>
-<button data-p="h1" aria-pressed="false">النصف الأول</button>
-<button data-p="h2" aria-pressed="false">يوليو إلى نوفمبر</button>
-</div>
-<small id="perl">ديسمبر 2026 غير متوفر بعد</small>
-</div>
-
-<div class="kp" id="kcards"></div>
-
-<div class="cards">
-<article class="cd h">
-<header><div><h3>عدد الركاب لسنة 2025-2026</h3><p class="sub">عدد الركاب شهرياً، 2025 مقابل 2026</p></div>
-<div class="seg" role="group" aria-label="طريقة العرض" id="rmode"><button data-m="m" aria-pressed="true">شهري</button><button data-m="c" aria-pressed="false">تراكمي</button></div></header>
-<div class="ch" id="c-ride" role="img" aria-label="مخطط أعمدة لعدد الركاب الشهري في 2025 و2026"></div>
-<div class="tot" id="t-ride"></div>
-</article>
-
-<article class="cd h">
-<header><div><h3>قيمة المخالفات لسنة 2025-2026</h3><p class="sub">قيمة المخالفات الشهرية بالريال</p></div>
-<div class="seg" role="group" aria-label="طريقة العرض" id="vmode"><button data-m="m" aria-pressed="true">شهري</button><button data-m="c" aria-pressed="false">تراكمي</button></div></header>
-<div class="ch" id="c-vio" role="img" aria-label="مخطط خطي لقيمة المخالفات الشهرية في 2025 و2026"></div>
-<div class="tot" id="t-vio"></div>
-</article>
-
-<article class="cd" id="rev">
-<header><div><h3>الفرق بين الإيراد الفعلي والمستهدف لسنة 2026</h3><p class="sub">الإيراد الفعلي والمستهدف بالريال، مع نسبة التحقق على المحور الثاني</p></div>
-<div class="seg" role="group" aria-label="طريقة العرض" id="rvm"><button data-m="t" aria-pressed="false">الفعلي والمستهدف 2026</button><button data-m="c" aria-pressed="true">مقارنة 2025 و2026</button></div></header>
-<div class="ch" id="c-rev" role="img" aria-label="مخطط أعمدة للإيراد الفعلي والمستهدف مع خط نسبة التحقق"></div>
-<div class="tot" id="t-rev"></div>
-</article>
-
-<article class="cd">
-<header><div><h3>المقارنة السنوية</h3><p class="sub">إجماليات 2025 مقابل 2026 للفترة المختارة. الإيراد يُقارَن للأشهر المتوفرة في 2025 (من أبريل).</p></div></header>
-<div class="ch" id="c-ann" role="img" aria-label="مقارنة سنوية لإجمالي الركاب والإيراد والمخالفات"></div>
-</article>
-</div>
+<section data-scene="summary" data-nav="الملخص" id="summary">
+ <span class="k rv">الملخص التنفيذي</span>
+ <h2 class="t rv">عام نمو منضبط في كل المؤشرات الرئيسية</h2>
+ <div class="bar-f">
+  <div class="seg" role="group" aria-label="الفترة" id="per">
+   <button data-p="all" aria-pressed="true">يناير إلى نوفمبر</button>
+   <button data-p="h1" aria-pressed="false">النصف الأول</button>
+   <button data-p="h2" aria-pressed="false">يوليو إلى نوفمبر</button>
+  </div>
+  <small id="perl"></small>
+ </div>
+ <div class="kp" id="kcards"></div>
 </section>
 
-<style>
-.fleet{display:grid;gap:16px;margin-top:40px}
-.road{margin:60px calc(-1*clamp(18px,5vw,64px)) 0;overflow:hidden;border-bottom:1px solid var(--gold2);padding-top:10px}
-.road img{width:min(80vw,640px);height:auto;display:block;transform:translateX(-110%);filter:drop-shadow(0 18px 18px #000)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:40px}
-.cell{background:rgba(11,10,9,.88);backdrop-filter:blur(6px);padding:28px 24px}
-.cell .num{font-size:clamp(36px,4.4vw,52px);font-weight:800}
-.cell .num small{font-size:.42em;color:var(--gold);margin-inline-start:6px;font-weight:600}
-.cell p{margin:8px 0 0;color:var(--mut);font-size:15px}
-</style>
-<figure class="xp" id="xp2"><img class="" src="img/depot.webp" srcset="img/depot-s.webp 900w, img/depot.webp 1920w" sizes="100vw" alt="أسطول حافلات Yutong في الساحة ليلاً" loading="lazy" decoding="async"><figcaption><span>الأسطول</span><b>114 حافلة جاهزة للتشغيل</b></figcaption></figure>
-<section id="net">
-<span class="k rv">المسارات والأسطول</span>
-<h2 class="t rv">17 مساراً و407 نقاط توقف على 638 كيلومتراً</h2>
-<div class="grid" id="netk"></div>
-<div class="road"><img id="side" src="img/busside.webp" alt="حافلة من الأسطول من الجانب"></div>
-<div class="cards">
-<article class="cd h"><header><div><h3>الحافلات: 114 حافلة</h3><p class="sub">توزيع الأسطول حسب الطراز</p></div></header><div class="ch s" id="c-fleet" role="img" aria-label="توزيع الحافلات حسب الطراز"></div></article>
-<article class="cd h"><header><div><h3>الرحلات والدورات المنفذة</h3><p class="sub">إجمالي 2026</p></div></header><div class="ch s" id="c-trips" role="img" aria-label="الرحلات والدورات المنفذة"></div></article>
-</div>
+<section class="chapter" data-scene="ride" data-nav="الركاب" id="ride">
+ <span class="k rv">إجمالي الركاب · يناير إلى نوفمبر</span>
+ <div class="num rv"><span data-count id="rideBig">0</span><small>راكب</small></div>
+ <h2 class="rv" id="rideH"></h2>
+ <div class="cmp rv" id="rideCmp"></div>
+</section>
+<section data-scene="ride">
+ <div class="cards">
+  <article class="cd">
+   <header><div><h3>عدد الركاب لسنة 2025-2026</h3><p class="sub">اضغط على أي شهر لعرض تفاصيله</p></div>
+    <div class="seg" role="group" aria-label="طريقة العرض" id="rmode"><button data-m="m" aria-pressed="true">شهري</button><button data-m="c" aria-pressed="false">تراكمي</button></div></header>
+   <div class="ch" id="c-ride" data-chart role="img" aria-label="أعمدة الركاب الشهرية 2025 و2026"></div>
+   <div class="detail" id="d-ride" aria-live="polite"></div>
+   <div class="tot" id="t-ride"></div>
+  </article>
+ </div>
 </section>
 
-<style>
-.roles{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);margin-top:12px}
-.roles div{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:rgba(11,10,9,.88)}
-.roles b{font-family:Alexandria;font-size:24px;color:var(--gold)}
-</style>
-<section id="team">
-<span class="k rv">موارد المشروع</span>
-<h2 class="t rv">29 في الإدارة والتشغيل و224 سائقاً من 11 جنسية</h2>
-<div class="cards">
-<style>
-.org{display:grid;justify-items:center;gap:10px;margin-top:22px}
-.tier{width:min(100%,var(--w));min-width:min(100%,190px);border:1px solid var(--line);border-radius:16px;background:#14110dcc;padding:14px 18px;text-align:center}
-.tier .tl{display:flex;justify-content:center;align-items:baseline;gap:10px}
-.tier .tl b{font-family:Alexandria;font-weight:600;font-size:17px}
-.tier .tl em{font-style:normal;font-family:Alexandria;font-weight:800;color:var(--gold);font-size:22px}
-.tier .nm{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
-.tier .nm span{font-size:13.5px;padding:5px 12px;border-radius:99px;background:#0b0a09;border:1px solid #2f2a23}
-.t0{background:linear-gradient(180deg,#d1a743,#a77b35);border-color:#d1a743;color:#140f06}.t0 .tl em{color:#140f06}.t0 .nm span{background:#140f0622;border-color:#140f0633;color:#140f06;font-weight:500}
-.t1{border-color:#a77b35;background:#a77b3526}
-.t2{border-color:#a77b3577}
-.base{background:repeating-linear-gradient(135deg,#1a1611 0 10px,#15120e 10px 20px);border-style:dashed;border-color:#a77b3566}
-.org .lnk{width:1px;height:12px;background:#a77b35;margin:-10px 0}
-</style>
-<article class="cd" style="margin-bottom:16px"><header><div><h3>الهيكل التنظيمي</h3><p class="sub">29 موظفاً في الإدارة والتشغيل، و224 سائقاً</p></div></header>
-<div class="org">
-<div class="tier rv t0" style="--w:30%"><div class="tl"><b>مدير المشروع</b><em>1</em></div><div class="nm"><span>محمد سعيد القحطاني</span></div></div>
-<div class="tier rv t1" style="--w:42%"><div class="tl"><b>نائب المدير</b><em>1</em></div><div class="nm"><span>سامي البدري</span></div></div>
-<div class="tier rv t2" style="--w:60%"><div class="tl"><b>مشرفو التشغيل</b><em>5</em></div><div class="nm"><span>عبدالعزيز السلمي</span><span>طارق البدرشيني</span><span>مشاري الموسي</span><span>منصور المالكي</span><span>ياسر امين محمد</span></div></div>
-<div class="tier rv t3" style="--w:82%"><div class="tl"><b>أخصائيو التشغيل</b><em>12</em></div><div class="nm"><span>لمى الغامدي</span><span>نور الجفري</span><span>ريان السميري</span><span>البندري الدوسري</span><span>محمد السبيعي</span><span>يوسف الحربي</span><span>ليال احمد</span><span>عبدالله القرني</span><span>علي اليامي</span><span>اسراء ترابة</span><span>محمد سليمان</span><span>نايض المطيري</span></div></div>
-<div class="tier rv t4" style="--w:100%"><div class="tl"><b>مأمورو التشغيل</b><em>10</em></div><div class="nm"><span>محمد بقصماني</span><span>حسن ناصر رمضان</span><span>بندر الصبحي</span><span>سعود السبيعي</span><span>ناصر العبدلي</span><span>محمد مطلق السبيعي</span><span>يوسف كاتب</span><span>على زعير</span><span>جميل عبدالفتاح أبو شرقية</span><span>وائل السلمي</span></div></div>
-<div class="tier rv base" style="--w:100%"><div class="tl"><b>السائقون</b><em>224</em></div><div class="nm"><span>من 11 جنسية</span></div></div>
-</div></article>
-<article class="cd"><header><div><h3>السائقون حسب الجنسية</h3><p class="sub">العدد والنسبة من إجمالي 224 سائقاً</p></div>
-<div class="seg" role="group" aria-label="القيمة" id="nmode"><button data-m="n" aria-pressed="true">العدد</button><button data-m="p" aria-pressed="false">النسبة</button></div></header>
-<div class="ch" id="c-nat" role="img" aria-label="عدد السائقين حسب الجنسية"></div></article>
-</div>
+<section data-scene="revenue" data-nav="الإيراد" id="revenue">
+ <span class="k rv">الإيراد</span>
+ <h2 class="t rv" id="revH"></h2>
+ <div class="cards">
+  <article class="cd">
+   <header><div><h3>الفرق بين الإيراد الفعلي والمستهدف لسنة 2026</h3><p class="sub">الإيراد بالريال، ونسبة التحقق على المحور الثاني. اضغط على شهر لتفاصيله</p></div>
+    <div class="seg" role="group" aria-label="طريقة العرض" id="rvm"><button data-m="t" aria-pressed="true">الفعلي والمستهدف 2026</button><button data-m="c" aria-pressed="false">مقارنة 2025 و2026</button></div></header>
+   <div class="ch" id="c-rev" data-chart role="img" aria-label="الإيراد الفعلي والمستهدف ونسبة التحقق"></div>
+   <div class="detail" id="d-rev" aria-live="polite"></div>
+   <div class="tot" id="t-rev"></div>
+  </article>
+ </div>
 </section>
 
-<section id="fac">
-<span class="k rv">إدارة المرافق</span>
-<h2 class="t rv">الخدمات المقدّمة للقطاعات الأخرى لسنة 2026</h2>
-<div class="bar-f" style="position:static">
-<div class="seg" role="group" aria-label="الفرع" id="fbr">
-<button data-b="-1" aria-pressed="true">كل الفروع</button>
-<button data-b="0" aria-pressed="false">سابتكو السا للنقل</button>
-<button data-b="1" aria-pressed="false">سابتكو المتخصصة</button>
-<button data-b="2" aria-pressed="false">سابتكو الصيانة</button>
-</div>
-</div>
-<div class="cards" style="margin-top:0">
-<article class="cd h"><header><div><h3 id="fac-t">اجمالي الإيرادات</h3><p class="sub">المبلغ بالريال حسب نوع الخدمة</p></div></header><div class="ch" id="c-fac" role="img" aria-label="إيرادات المرافق حسب الخدمة"></div></article>
-<article class="cd h"><header><div><h3>حسب الفرع</h3><p class="sub">إجمالي المبلغ لكل فرع، مقسّماً حسب الخدمة</p></div></header><div class="ch" id="c-facb" role="img" aria-label="إيرادات المرافق حسب الفرع"></div></article>
-</div>
+<section data-scene="violations" data-nav="المخالفات" id="violations">
+ <span class="k rv">المخالفات</span>
+ <h2 class="t rv" id="vioH"></h2>
+ <div class="cards">
+  <article class="cd w8">
+   <header><div><h3>قيمة المخالفات لسنة 2025-2026</h3><p class="sub">بالريال</p></div>
+    <div class="seg" role="group" aria-label="طريقة العرض" id="vmode"><button data-m="m" aria-pressed="true">شهري</button><button data-m="c" aria-pressed="false">تراكمي</button></div></header>
+   <div class="ch" id="c-vio" data-chart role="img" aria-label="خط قيمة المخالفات الشهرية"></div>
+   <div class="tot" id="t-vio"></div>
+  </article>
+  <article class="cd w4" style="display:grid;align-content:center;gap:18px">
+   <div><span class="k">2025</span><div class="num" style="font-size:clamp(40px,5vw,64px);font-weight:800;color:#6b645a;text-decoration:line-through" id="v25big"></div></div>
+   <div><span class="k">2026</span><div class="num" style="font-size:clamp(40px,5vw,64px);font-weight:800;color:var(--gold)" id="v26big"></div></div>
+   <p class="sub" id="vioNote"></p>
+  </article>
+ </div>
 </section>
 
-
-<style>
-.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:40px}
-.list div{background:rgba(11,10,9,.9);padding:24px;display:flex;gap:16px;align-items:flex-start}
-.list i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--gold);margin-top:9px;box-shadow:0 0 0 5px #d8b77a22}
-.list.warn i{background:var(--red);box-shadow:0 0 0 5px #e07a5f22}
-</style>
-<section id="ach">
-<span class="k rv">إنجازات 2026</span>
-<h2 class="t rv">تقنية أكثر للراكب، وبيئة أفضل للعاملين</h2>
-<div class="list" id="ach-l"></div>
-<h3 class="s rv">مبادرات</h3>
-<div class="list" id="ini"></div>
+<section data-scene="compare" data-nav="المقارنة" id="compare">
+ <span class="k rv">المقارنة السنوية</span>
+ <h2 class="t rv">2025 مقابل 2026 في لمحة</h2>
+ <p class="lead rv">الإيراد يُقارَن من أبريل، لأن إيراد يناير إلى مارس 2025 غير متوفر.</p>
+ <div class="cards"><article class="cd"><div class="ch" id="c-ann" data-chart role="img" aria-label="مقارنة سنوية للركاب والإيراد والمخالفات"></div></article></div>
 </section>
 
-<section>
-<span class="k rv">عوائق وتحديات</span>
-<h2 class="t rv">أربعة عوائق تحتاج حلاً في 2027</h2>
-<div class="list warn" id="ch"></div>
+<figure class="xp" id="xp2"><img src="img/depot.webp" srcset="img/depot-s.webp 900w, img/depot.webp 1920w" sizes="100vw" alt="أسطول حافلات Yutong في الساحة ليلاً" loading="lazy"><figcaption><span>التشغيل والموارد</span><b id="fleetCap"></b></figcaption></figure>
+
+<section data-scene="ops" data-nav="التشغيل" id="ops">
+ <span class="k rv">المسارات والأسطول</span>
+ <h2 class="t rv" id="opsH"></h2>
+ <div class="grid" id="netk"></div>
+ <div class="cards">
+  <article class="cd h"><header><div><h3 id="fleetH"></h3><p class="sub">توزيع الأسطول حسب الطراز</p></div></header><div class="ch s" id="c-fleet" data-chart role="img" aria-label="الأسطول حسب الطراز"></div></article>
+  <article class="cd h"><header><div><h3>الرحلات والدورات المنفذة</h3><p class="sub">إجمالي 2026</p></div></header><div class="ch s" id="c-trips" data-chart role="img" aria-label="الرحلات والدورات المنفذة"></div></article>
+ </div>
 </section>
 
-<style>
-#next h2.t{max-width:none}
-.prop{counter-reset:p;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px;margin-top:40px}
-.prop div{border:1px solid var(--gold2);border-radius:18px;padding:22px;background:#0b0a09d9;font-size:16px}
-.end-pb::before{background:linear-gradient(0deg,#0b0a09 0%,#0b0a09b3 40%,#0b0a0999 70%,#0b0a09 100%)}
-.end{min-height:100svh;display:grid;align-content:center;text-align:center}
-.end h2{font-size:clamp(48px,10vw,120px);font-weight:800}
-.end h2 span{color:var(--gold);font-weight:300;display:block}
-.end p{color:var(--mut);margin:26px 0 0}
-footer{position:relative;z-index:1;text-align:center;padding:36px 18px;color:var(--mut);font-size:13px;border-top:1px solid var(--line)}
-.cur{position:fixed;top:0;left:0;width:34px;height:34px;border:1px solid var(--gold);border-radius:50%;pointer-events:none;z-index:9;transform:translate(-50%,-50%);transition:width .25s,height .25s,background .25s;display:none}
-.cur.on{width:66px;height:66px;background:#d8b77a22}
-@media (pointer:fine){.cur{display:block}}
-</style>
-<section id="next">
-<span class="k rv">مقترحات</span>
-<h2 class="t rv">ثمانية مقترحات للمرحلة القادمة</h2>
-<div class="prop" id="prop"></div>
+<section data-scene="team" data-nav="الفريق" id="team">
+ <span class="k rv">موارد المشروع</span>
+ <h2 class="t rv" id="teamH"></h2>
+ <div class="cards">
+  <article class="cd h"><header><div><h3>الهيكل التنظيمي</h3><p class="sub">اضغط على أي مستوى لعرض الأسماء</p></div></header><div class="org" id="org3"></div></article>
+  <article class="cd h"><header><div><h3>السائقون حسب الجنسية</h3><p class="sub" id="natSub"></p></div>
+   <div class="seg" role="group" aria-label="القيمة" id="nmode"><button data-m="n" aria-pressed="true">العدد</button><button data-m="p" aria-pressed="false">النسبة</button></div></header>
+   <div class="ch" id="c-nat" data-chart role="img" aria-label="السائقون حسب الجنسية"></div></article>
+ </div>
 </section>
 
-<div class="pb end-pb"><img class="pbi" src="img/road.webp" srcset="img/road-s.webp 900w, img/road.webp 1920w" sizes="100vw" alt="حافلة جدة على طريق رئيسي أمام برج زجاجي" loading="lazy" decoding="async">
-<section class="end">
-<img class="rv" src="img/logo.webp" alt="سابتكو SAPTCO" style="width:min(70vw,360px);height:auto;margin:0 auto 40px">
-<h2 class="rv">شكراً<span>لكم</span></h2>
-<p class="rv">مدير المشروع: محمد القحطاني · نائب المدير: سامي البدري</p>
+<section data-scene="fac" data-nav="المرافق" id="fac">
+ <span class="k rv">إدارة المرافق</span>
+ <h2 class="t rv" id="facH"></h2>
+ <div class="bar-f" style="position:static">
+  <div class="seg" role="group" aria-label="الفرع" id="fbr"></div>
+ </div>
+ <div class="cards" style="margin-top:0">
+  <article class="cd h"><header><div><h3 id="fac-t"></h3><p class="sub">المبلغ بالريال حسب نوع الخدمة</p></div></header><div class="ch" id="c-fac" data-chart role="img" aria-label="إيرادات المرافق حسب الخدمة"></div></article>
+  <article class="cd h"><header><div><h3>حسب الفرع</h3><p class="sub">إجمالي كل فرع مقسّماً حسب الخدمة</p></div></header><div class="ch" id="c-facb" data-chart role="img" aria-label="إيرادات المرافق حسب الفرع"></div></article>
+ </div>
 </section>
-</div>
+
+<section data-scene="achieve" data-nav="الإنجازات" id="achieve">
+ <span class="k rv">إنجازات 2026</span>
+ <h2 class="t rv">تقنية أكثر للراكب، وبيئة أفضل للعاملين</h2>
+ <div class="list" id="ach-l"></div>
+ <h3 class="s rv">المبادرات</h3>
+ <div class="list" id="ini"></div>
+</section>
+
+<section data-scene="next" data-nav="المقترحات" id="next">
+ <span class="k rv">نحو 2027</span>
+ <h2 class="t rv">أربعة عوائق نعالجها وثمانية مقترحات</h2>
+ <div class="list warn" id="ch"></div>
+ <div class="prop" id="prop"></div>
+</section>
+
+<section class="end" data-scene="end" data-stage data-nav="الختام" id="end">
+ <h2 class="rv">شكراً<span>لكم</span></h2>
+ <p class="rv" id="leaders"></p>
+ <button class="again rv" id="again">العودة للبداية</button>
+</section>
 </main>
-<footer>سابتكو · الأداء التشغيلي 2026 · بيانات يناير إلى نوفمبر، وبيانات ديسمبر 2026 لم تكتمل بعد</footer>
-<div class="cur" id="cur"></div>
+<footer id="foot"></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
-<script>
-{
-const $=s=>document.querySelector(s);
-const f=(n,d=0)=>n==null?'غير متوفر':Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
-const pc=(n,d=1)=>n==null?'غير متوفر':'<bdi dir="ltr">'+(n*100).toFixed(d)+'%</bdi>';
-const mil=n=>(n/1e6).toFixed(2)+' مليون';
-const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-
-/* ===== data: exact values from «تقرير السنة.xlsx» (sheet نظره عامة) ===== */
-const MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-const R25=[380207,356828,350516,311949,360907,322654,342922,349203,358262,399115,391274,405082];
-const R26=[427945,401222,429308,412305,411074,372801,399972,388569,405170,425099,403547,null];
-const ACT=[1446515,1360553,1462134,1394648,1388442,1258666,1189522.05,1256007.06,1289602.74,1303692.75,1301811.23,null];
-const TGT=[1354514,1266008,1363056,1315965,1354361,1362000,1454948,1454948,1417890,1495521,1476814,null];
-const V26=[600,3200,11300,12500,13200,0,1600,7600,3000,0,0,0];
-const V25=[22600,92000,355800,27900,22300,13000,13700,7400,5200,3600,16000,1000];
-/* 2025 H1 revenue figures */
-const DECK={rev25h1:7.29e6,ach25h1:.73};
-/* 2025 revenue, April to December (Jan-Mar 2025 not available) */
-const A25=[null,null,null,1056970,1056970,1091401,1147115,1164910,1189505,1310124,1288266,1238313];
-const T25=[null,null,null,1793365,1793365,1808186,1899090,1929720,1972998,2069684,2096400,1985396];
-const RA=a=>Math.max(a,3); /* first month with 2025 revenue */
-const rng=(a,b)=>MON[a]+' إلى '+MON[b-1];
-
-const PER={all:{a:0,b:11,lab:'يناير إلى نوفمبر',show:12,note:'ديسمبر 2026 غير متوفر بعد'},h1:{a:0,b:6,lab:'النصف الأول',show:6,note:'يناير إلى يونيو'},h2:{a:6,b:11,lab:'يوليو إلى نوفمبر',show:11,note:'يوليو إلى نوفمبر'}};
-let per='all',rvm='c',rmode='m',vmode='m',nmode='n',fb=-1;
-const sum=(arr,a,b)=>arr.slice(a,b).reduce((x,y)=>x+(y||0),0);
-const cum=arr=>{let t=0;return arr.map(v=>v==null?null:(t+=v))};
-
-/* ===== theme ===== */
-const C={g:'#d1a743',g2:'#a77b35',gr:'#9a948b',gr2:'#5b564f',red:'#e2574c',ink:'#f3ece1',mut:'#a59c8e',line:'#2a2621'};
-const FONT='"IBM Plex Sans Arabic",Tahoma,sans-serif';
-const TT={trigger:'axis',backgroundColor:'#16130fF2',borderColor:'#a77b35',borderWidth:1,padding:[10,14],textStyle:{color:C.ink,fontFamily:FONT,fontSize:13},extraCssText:'direction:rtl;text-align:right;border-radius:12px;box-shadow:0 10px 30px #000a',axisPointer:{type:'shadow',shadowStyle:{color:'#d1a74314'}}};
-const AX={axisLine:{lineStyle:{color:C.line}},axisTick:{show:false},axisLabel:{color:C.mut,fontFamily:FONT,fontSize:12},splitLine:{lineStyle:{color:'#201d19'}}};
-const LEG={top:0,right:0,textStyle:{color:C.ink,fontFamily:FONT,fontSize:13},itemWidth:14,itemHeight:10,icon:'roundRect'};
-const short=v=>v>=1e6?(v/1e6).toFixed(v%1e6?2:0)+'M':v>=1e3?Math.round(v/1e3)+'K':v;
-const ANIM={animationDuration:reduce?0:1400,animationEasing:'cubicOut',animationDurationUpdate:reduce?0:700};
-const dot=c=>`<span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${c};margin-inline-end:6px"></span>`;
-const row=(c,name,val)=>`<div style="display:flex;justify-content:space-between;gap:18px">${'<span>'+dot(c)+name+'</span>'}<b style="font-family:Alexandria">${val}</b></div>`;
-
-/* ===== chart registry with lazy init ===== */
-const charts={},builders={};
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);make(e.target.id)}}),{rootMargin:'0px 0px -10% 0px'});
-function make(id){if(!window.echarts)return;const el=document.getElementById(id);if(!el)return;charts[id]=echarts.init(el,null,{renderer:'canvas'});draw(id);new ResizeObserver(()=>charts[id].resize()).observe(el)}
-function draw(id){if(charts[id]&&builders[id])charts[id].setOption(builders[id](),{notMerge:false,replaceMerge:['series','xAxis','yAxis','grid']})}
-const redraw=(...ids)=>ids.forEach(draw);
-
-/* ----- KPI cards (same four as slide 7) ----- */
-let spk=[];
-function kcards(){
- spk.forEach(c=>c.dispose());spk=[];
- const {a,b,lab}=PER[per];
- const r25=sum(R25,a,b),r26=sum(R26,a,b),act=sum(ACT,a,b),tg=sum(TGT,a,b),v25=sum(V25,a,b),v26=sum(V26,a,b);
- const rg=r26/r25-1,ach=act/tg,vd=v26/v25-1;
- const k=[
-  {t:'نمو الإركاب',n:`<span class="up">↗ ${pc(rg)}</span>`,p:`ارتفع عدد الركاب من <b>${f(r25)}</b> في 2025 إلى <b>${f(r26)}</b> في 2026، بزيادة <b>${f(r26-r25)}</b> راكب.`,sp:R26.slice(a,b),c:C.g},
-  (()=>{const ra=RA(a),x25=sum(A25,ra,b),x26=sum(ACT,ra,b),g=per==='h1'?act/DECK.rev25h1-1:x26/x25-1;
-   return {t:'نمو الإيراد',n:`<span class="up">↗ ${pc(g,per==='h1'?0:1)}</span>`,
-   p:per==='h1'?`ارتفعت الإيرادات من <b>7.29 مليون</b> ريال في 2025 إلى <b>${mil(act)}</b> ريال في 2026، بزيادة <b>${((act-DECK.rev25h1)/1e6).toFixed(2)} مليون</b>.`:`إيراد ${rng(ra,b)} ارتفع من <b>${mil(x25)}</b> ريال في 2025 إلى <b>${mil(x26)}</b> ريال في 2026، بزيادة <b>${((x26-x25)/1e6).toFixed(2)} مليون</b>.`,sp:ACT.slice(a,b),c:C.g}})(),
-  (()=>{const ra=RA(a),a25=sum(A25,ra,b)/sum(T25,ra,b),a26=sum(ACT,ra,b)/sum(TGT,ra,b);
-   return {t:'تحقيق المستهدف',n:`<span class="${ach>=1?'up':'dn'}">${ach>=1?'↗':'↘'} ${pc(ach)}</span>`,
-   p:per==='h1'?`تحسن تحقيق المستهدف من <b>73٪</b> في 2025 إلى <b>${pc(ach,0)}</b> في 2026، بزيادة <b>${Math.round(ach*100-73)}</b> نقطة مئوية.`:`نسبة تحقيق 2026 للفترة كاملة. ومقارنةً بالعام الماضي، تحسنت نسبة ${rng(ra,b)} من <b>${pc(a25)}</b> في 2025 إلى <b>${pc(a26)}</b> في 2026، بزيادة <b>${((a26-a25)*100).toFixed(1)}</b> نقطة مئوية.`,sp:ACT.slice(a,b).map((v,i)=>v/TGT[a+i]*100),c:ach>=1?C.g:C.red}})(),
-  {t:'انخفاض قيمة المخالفات',n:`<span class="up">↘ ${pc(vd,0)}</span>`,p:`انخفضت قيمة المخالفات من <b>${f(v25)}</b> ريال في 2025 إلى <b>${f(v26)}</b> ريال في 2026، بانخفاض <b>${f(v25-v26)}</b> ريال.`,sp:V26.slice(a,b),c:C.g}
- ];
- $('#kcards').innerHTML=k.map((x,i)=>`<div class="kc"><h3>${x.t} · <b>${lab}</b></h3><div class="num">${x.n}</div><p>${x.p}</p><div class="sp" id="sp${i}"></div></div>`).join('');
- if(!window.echarts)return;
- k.forEach((x,i)=>{const el=$('#sp'+i),c=echarts.init(el);spk.push(c);c.setOption({...ANIM,grid:{left:0,right:0,top:12,bottom:0},xAxis:{type:'category',show:false,boundaryGap:false,inverse:true},yAxis:{type:'value',show:false,scale:true},
-  tooltip:{...TT,trigger:'axis',axisPointer:{type:'line',lineStyle:{color:C.g2}},formatter:p=>`${MON[PER[per].a+p[0].dataIndex]}<br><b>${i==2?p[0].value.toFixed(1)+'٪':f(p[0].value)}</b>`},
-  series:[{type:'line',data:x.sp,smooth:.45,symbol:'circle',symbolSize:7,showSymbol:false,lineStyle:{width:3,color:x.c},itemStyle:{color:x.c},areaStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:x.c+'55'},{offset:1,color:x.c+'00'}])}}]});
-  new ResizeObserver(()=>c.resize()).observe(el)});
-}
-
-/* ----- ridership: clustered columns (slide 6, chart 1) ----- */
-builders['c-ride']=()=>{
- const {a,show}=PER[per],m=MON.slice(a,show);
- let s25=R25.slice(a,show),s26=R26.slice(a,show);
- if(rmode==='c'){s25=cum(s25);s26=cum(s26)}
- return {...ANIM,legend:{...LEG,data:['الاركاب 2026','الاركاب 2025']},grid:{left:8,right:8,top:44,bottom:8,containLabel:true},
- tooltip:{...TT,formatter:p=>{const i=p[0].dataIndex,v5=p.find(x=>x.seriesName.includes('2025'))?.value,v6=p.find(x=>x.seriesName.includes('2026'))?.value;return `<b>${p[0].name}${rmode==='c'?' (تراكمي)':''}</b>`+row(C.g,'2026',f(v6))+row(C.gr,'2025',f(v5))+(v5&&v6?row('transparent','التغير',`<bdi dir="ltr" style="color:${v6>=v5?'#9fd49a':C.red}">${v6>=v5?'+':''}${((v6/v5-1)*100).toFixed(1)}%</bdi>`):'')}},
- xAxis:{type:'category',data:m,...AX},yAxis:{type:'value',...AX,axisLabel:{...AX.axisLabel,formatter:short}},
- series:[{name:'الاركاب 2025',type:'bar',data:s25,itemStyle:{color:C.gr,borderRadius:[5,5,0,0]},barGap:'12%',barMaxWidth:26,emphasis:{focus:'series'}},
-  {name:'الاركاب 2026',type:'bar',data:s26.map(v=>v==null?{value:null}:v),itemStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'#e6c36a'},{offset:1,color:C.g2}]),borderRadius:[5,5,0,0]},barMaxWidth:26,emphasis:{focus:'series'},
-   markPoint:show===12?{symbol:'roundRect',symbolSize:[64,22],data:[{coord:[11,rmode==='c'?cum(R25)[11]:R25[11]],value:'غير متوفر'}],label:{color:'#140f06',fontFamily:FONT,fontSize:11},itemStyle:{color:'#d9c9a8'},symbolOffset:[0,-18]}:undefined}]};
-};
-function rideTot(){const {a,b,lab}=PER[per];const r25=sum(R25,a,b),r26=sum(R26,a,b);$('#t-ride').innerHTML=`<span>2026 (${lab})<b>${f(r26)}</b></span><span>2025 (${lab})<b>${f(r25)}</b></span><span>النمو<b class="up">+${pc(r26/r25-1)}</b></span>`+(per==='all'?`<span>2025 السنة كاملة<b>${f(sum(R25,0,12))}</b></span>`:'')}
-
-/* ----- violations: line chart (slide 6, chart 3) ----- */
-builders['c-vio']=()=>{
- const {a,show}=PER[per],m=MON.slice(a,show);
- let s25=V25.slice(a,show),s26=V26.slice(a,show);if(vmode==='c'){s25=cum(s25);s26=cum(s26)}
- const ln=(c,w)=>({width:w,color:c});
- return {...ANIM,legend:{...LEG,data:['قيمة المخالفات 2026','قيمة المخالفات 2025']},grid:{left:8,right:8,top:44,bottom:8,containLabel:true},
- tooltip:{...TT,axisPointer:{type:'line',lineStyle:{color:C.g2}},formatter:p=>{const v5=p.find(x=>x.seriesName.includes('2025'))?.value,v6=p.find(x=>x.seriesName.includes('2026'))?.value;return `<b>${p[0].name}${vmode==='c'?' (تراكمي)':''}</b>`+row(C.g,'2026',f(v6)+' ريال')+row(C.gr,'2025',f(v5)+' ريال')+(p[0].name==='ديسمبر'?'<div style="color:#d9c9a8;font-size:12px;margin-top:4px">ديسمبر 2026 لم يكتمل بعد</div>':'')}},
- xAxis:{type:'category',data:m,boundaryGap:false,...AX},yAxis:{type:'value',...AX,axisLabel:{...AX.axisLabel,formatter:short}},
- series:[{name:'قيمة المخالفات 2025',type:'line',data:s25,smooth:.25,symbol:'circle',symbolSize:7,lineStyle:ln(C.gr,2.5),itemStyle:{color:C.gr},areaStyle:{color:'#9a948b14'},emphasis:{focus:'series'}},
-  {name:'قيمة المخالفات 2026',type:'line',data:s26,smooth:.25,symbol:'circle',symbolSize:8,lineStyle:ln(C.g,3.5),itemStyle:{color:C.g},areaStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'#d1a74355'},{offset:1,color:'#d1a74300'}])},emphasis:{focus:'series'}}]};
-};
-function vioTot(){const {a,b,lab}=PER[per];const v25=sum(V25,a,b),v26=sum(V26,a,b);$('#t-vio').innerHTML=`<span>2026 (${lab})<b>${f(v26)}</b></span><span>2025 (${lab})<b>${f(v25)}</b></span><span>التغير<b class="up">${pc(v26/v25-1)}</b></span>`}
-
-/* ----- revenue: columns + achievement line (slide 6, chart 2) ----- */
-function revCmp(m,ac,tg,r,a5,t5,r5,show){
- const g26=new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'#e6c36a'},{offset:1,color:C.g2}]);
- const na='<span style="color:#d9c9a8">غير متوفر</span>';
- return {...ANIM,legend:{...LEG,data:['الإيراد الفعلي 2026','الإيراد الفعلي 2025','نسبة التحقق 2026','نسبة التحقق 2025']},grid:{left:8,right:8,top:52,bottom:8,containLabel:true},
- tooltip:{...TT,formatter:p=>{const i=p[0].dataIndex,A=ac[i],T=tg[i],B=a5[i],U=t5[i];return `<b>${p[0].name}</b>`
-  +row(C.g,'الفعلي 2026',A==null?na:f(A,2))+row('transparent','المستهدف 2026',T==null?na:f(T))+row(C.red,'التحقق 2026',A==null?na:(A/T*100).toFixed(1)+'٪')
-  +'<div style="height:6px"></div>'+row(C.gr,'الفعلي 2025',B==null?na:f(B))+row('transparent','المستهدف 2025',U==null?na:f(U))+row('#cfc6b8','التحقق 2025',B==null?na:(B/U*100).toFixed(1)+'٪')
-  +(A!=null&&B!=null?row('transparent','نمو الإيراد',`<bdi dir="ltr" style="color:${A>=B?'#9fd49a':C.red}">${A>=B?'+':''}${((A/B-1)*100).toFixed(1)}%</bdi>`):'')}},
- xAxis:{type:'category',data:m,...AX},
- yAxis:[{type:'value',...AX,min:800000,axisLabel:{...AX.axisLabel,formatter:short}},{type:'value',...AX,splitLine:{show:false},min:40,max:120,axisLabel:{...AX.axisLabel,formatter:'{value}٪'}}],
- series:[{name:'الإيراد الفعلي 2025',type:'bar',data:a5,barMaxWidth:28,barGap:'12%',itemStyle:{color:C.gr,borderRadius:[5,5,0,0]},emphasis:{focus:'series'}},
-  {name:'الإيراد الفعلي 2026',type:'bar',data:ac,barMaxWidth:28,itemStyle:{color:g26,borderRadius:[5,5,0,0]},emphasis:{focus:'series'}},
-  {name:'نسبة التحقق 2026',type:'line',yAxisIndex:1,data:r,symbol:'circle',symbolSize:8,lineStyle:{width:3,color:C.red},itemStyle:{color:C.red},label:{show:innerWidth>=700,position:'top',color:C.ink,fontFamily:'Alexandria',fontSize:11,fontWeight:600,formatter:p=>p.value==null?'':Math.round(p.value)+'٪'},
-   markLine:{silent:true,symbol:'none',lineStyle:{color:'#f3ece155',type:'dashed'},label:{color:C.mut,fontFamily:FONT,formatter:'المستهدف 100٪',position:'insideStartTop'},data:[{yAxis:100}]}},
-  {name:'نسبة التحقق 2025',type:'line',yAxisIndex:1,data:r5,symbol:'circle',symbolSize:7,lineStyle:{width:2.5,color:'#cfc6b8',type:'dashed'},itemStyle:{color:'#cfc6b8'},label:{show:innerWidth>=700,position:'top',color:'#e8dfd0',fontFamily:'Alexandria',fontSize:11,backgroundColor:'#0b0a09d9',padding:[2,5],borderRadius:4,formatter:p=>p.value==null?'':Math.round(p.value)+'٪'},z:5}]};
-}
-builders['c-rev']=()=>{
- const {a,show}=PER[per],m=MON.slice(a,show);
- const ac=ACT.slice(a,show),tg=TGT.slice(a,show),r=ac.map((v,i)=>v==null?null:+(v/tg[i]*100).toFixed(1));
- const a5=A25.slice(a,show),t5=T25.slice(a,show),r5=a5.map((v,i)=>v==null?null:+(v/t5[i]*100).toFixed(1));
- if(rvm==='c')return revCmp(m,ac,tg,r,a5,t5,r5,show);
- const vals=[...ac,...tg].filter(v=>v!=null),mn=Math.min(...vals),mx=Math.max(...vals);
- return {...ANIM,legend:{...LEG,data:['عدد الايراد الفعلي','عدد الايراد المستهدف','نسبة التحقق']},grid:{left:8,right:8,top:52,bottom:8,containLabel:true},
- tooltip:{...TT,formatter:p=>{const i=p[0].dataIndex,A=ac[i],T=tg[i];return `<b>${p[0].name}</b>`+(A==null?'<div style="color:#d9c9a8">بيانات ديسمبر 2026 غير متوفرة</div>':row(C.g,'الإيراد الفعلي',f(A,2)+' ريال')+row(C.gr,'الإيراد المستهدف',f(T)+' ريال')+row(C.red,'نسبة التحقق',(A/T*100).toFixed(1)+'٪')+row('transparent','الفرق',`<bdi dir="ltr" style="color:${A>=T?'#9fd49a':C.red}">${A>=T?'+':''}${f(A-T,2)}</bdi>`))}},
- xAxis:{type:'category',data:m,...AX},
- yAxis:[{type:'value',...AX,min:Math.floor(mn*.85/50000)*50000,max:Math.ceil(mx*1.04/50000)*50000,axisLabel:{...AX.axisLabel,formatter:short}},{type:'value',...AX,splitLine:{show:false},min:60,max:115,axisLabel:{...AX.axisLabel,formatter:'{value}٪'}}],
- series:[{name:'عدد الايراد الفعلي',type:'bar',data:ac,barMaxWidth:30,itemStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'#e6c36a'},{offset:1,color:C.g2}]),borderRadius:[5,5,0,0]},emphasis:{focus:'series'}},
-  {name:'عدد الايراد المستهدف',type:'bar',data:tg,barMaxWidth:30,itemStyle:{color:C.gr,borderRadius:[5,5,0,0]},emphasis:{focus:'series'}},
-  {name:'نسبة التحقق',type:'line',yAxisIndex:1,data:r,symbol:'circle',symbolSize:8,lineStyle:{width:3,color:C.red},itemStyle:{color:C.red},
-   label:{show:innerWidth>=700,position:'top',color:C.ink,fontFamily:'Alexandria',fontSize:12,fontWeight:600,formatter:p=>p.value==null?'':Math.round(p.value)+'٪'},
-   markLine:{silent:true,symbol:'none',lineStyle:{color:'#f3ece155',type:'dashed'},label:{color:C.mut,fontFamily:FONT,formatter:'المستهدف 100٪',position:'insideStartTop'},data:[{yAxis:100}]},
-   markPoint:show===12?{symbol:'roundRect',symbolSize:[64,22],data:[{coord:[11,100],value:'غير متوفر'}],label:{color:'#140f06',fontFamily:FONT,fontSize:11},itemStyle:{color:'#d9c9a8'}}:undefined}]};
-};
-function revTot(){const {a,b,lab}=PER[per];const A=sum(ACT,a,b),T=sum(TGT,a,b);const ra=RA(a),X5=sum(A25,ra,b),X6=sum(ACT,ra,b);$('#t-rev').innerHTML=`<span>الإيراد الفعلي (${lab})<b>${f(A,2)}</b></span><span>المستهدف<b>${f(T)}</b></span><span>نسبة التحقق<b class="${A>=T?'up':'dn'}">${pc(A/T)}</b></span><span>الفرق<b class="${A>=T?'up':'dn'}"><bdi dir="ltr">${f(A-T,2)}</bdi></b></span><span>نمو الإيراد (${rng(ra,b)})<b class="up">+${pc(X6/X5-1)}</b></span>`}
-
-/* ----- annual comparison ----- */
-builders['c-ann']=()=>{
- const {a,b,lab}=PER[per],ra=RA(a),full=per==='all',nar=innerWidth<760;
- const P=[
-  {t:'إجمالي الركاب',u:' راكب',c:[`2025 (${lab})`,`2026 (${lab})`],v:[sum(R25,a,b),sum(R26,a,b)]},
-  {t:'الإيراد الفعلي (ريال)',u:' ريال',c:[`2025 (${rng(ra,b)})`,`2026 (${rng(ra,b)})`],v:[sum(A25,ra,b),sum(ACT,ra,b)]},
-  {t:'قيمة المخالفات (ريال)',u:' ريال',c:[`2025 (${lab})`,`2026 (${lab})`],v:[sum(V25,a,b),sum(V26,a,b)]}];
- if(full){P[0].c.unshift('2025 السنة كاملة');P[0].v.unshift(sum(R25,0,12));P[1].c.unshift('2025 أبريل إلى ديسمبر');P[1].v.unshift(sum(A25,3,12));P[2].c.unshift('2025 السنة كاملة');P[2].v.unshift(sum(V25,0,12))}
- const col=c=>c.startsWith('2026')?C.g:/كاملة|ديسمبر/.test(c)?C.gr2:C.gr;
- const lbl={show:true,position:'left',color:C.ink,fontFamily:'Alexandria',fontSize:12,formatter:p=>f(p.value)};
- const box=i=>nar?{left:'2%',width:'96%',top:(i*33.3+5)+'%',height:'24%'}:{left:(68-i*33)+'%',width:'30%',top:40,bottom:6};
- return {...ANIM,title:P.map((x,i)=>({text:x.t,left:nar?'center':(83-i*33)+'%',top:nar?(i*33.3)+'%':0,textAlign:'center',textStyle:{color:C.ink,fontFamily:FONT,fontSize:14,fontWeight:500}})),
- tooltip:{...TT,trigger:'item',formatter:p=>`<b>${p.name}</b><br>${f(p.value)}${P[p.seriesIndex].u}`},
- grid:P.map((x,i)=>({...box(i),containLabel:true})),
- xAxis:P.map((x,i)=>({type:'value',gridIndex:i,show:false,inverse:true,max:m=>m.max*1.4})),
- yAxis:P.map((x,i)=>({type:'category',gridIndex:i,data:x.c,...AX,position:'right',inverse:true,axisLabel:{...AX.axisLabel,fontSize:11}})),
- series:P.map((x,i)=>({type:'bar',xAxisIndex:i,yAxisIndex:i,data:x.v.map((v,j)=>({value:v,itemStyle:{color:col(x.c[j])}})),barMaxWidth:24,itemStyle:{borderRadius:[5,0,0,5]},label:lbl}))};
-};
-/* ----- fleet & trips (slides 9 and 14, Excel sheets) ----- */
-builders['c-fleet']=()=>({...ANIM,tooltip:{...TT,trigger:'item',formatter:p=>`<b>${p.name}</b><br>${p.value} حافلة · ${p.percent}٪`},
- legend:{...LEG,top:'bottom',right:'center'},
- series:[{type:'pie',radius:['48%','74%'],center:['50%','45%'],padAngle:2,itemStyle:{borderRadius:6},label:{color:C.ink,fontFamily:'Alexandria',formatter:'{b}\n{c}'},
-  data:[{name:'Yutong',value:101,itemStyle:{color:C.g}},{name:'Golden Dragon',value:9,itemStyle:{color:C.gr}},{name:'King Long',value:4,itemStyle:{color:C.gr2}}]}],
- graphic:{type:'text',left:'center',top:'40%',style:{text:'114\nحافلة',fill:C.ink,font:'600 20px Alexandria',textAlign:'center'}}});
-builders['c-trips']=()=>({...ANIM,tooltip:{...TT,trigger:'item',formatter:p=>`<b>${p.name}</b><br>${f(p.value)}`},grid:{left:30,right:8,top:10,bottom:10,containLabel:true},
- xAxis:{type:'value',show:false,inverse:true,max:x=>x.max*1.3},yAxis:{type:'category',data:['الرحلات المنفذة','الدورات المنفذة'],...AX,position:'right',inverse:true,axisLabel:{...AX.axisLabel,fontSize:13,color:C.ink}},
- series:[{type:'bar',data:[{value:395250,itemStyle:{color:C.g}},{value:50714,itemStyle:{color:C.gr}}],barMaxWidth:44,itemStyle:{borderRadius:[6,0,0,6]},label:{show:true,position:'left',color:C.ink,fontFamily:'Alexandria',fontSize:14,formatter:p=>f(p.value)}}]});
-
-/* ----- drivers by nationality / roles ----- */
-const NAT=[['إندونيسي',61,0.27232142857142855],['سوداني',42,0.1875],['كيني',34,0.15178571428571427],['نيبالي',29,0.12946428571428573],['سيرلنكي',21,0.09375],['باكستاني',10,0.044642857142857144],['هندي',8,0.03571428571428571],['مصري',8,0.03571428571428571],['غاني',7,0.03125],['سعودي',3,0.013392857142857142],['فلبيني',1,0.004464285714285714]];
-builders['c-nat']=()=>({...ANIM,tooltip:{...TT,trigger:'item',formatter:p=>{const n=NAT[p.dataIndex];return `<b>${n[0]}</b><br>${n[1]} سائق · ${(n[2]*100).toFixed(1)}٪`}},grid:{left:40,right:8,top:6,bottom:6,containLabel:true},
- xAxis:{type:'value',show:false,inverse:true,max:x=>x.max*1.2},yAxis:{type:'category',position:'right',inverse:true,data:NAT.map(n=>n[0]),...AX,axisLabel:{...AX.axisLabel,color:C.ink}},
- series:[{type:'bar',data:NAT.map((n,i)=>({value:nmode==='n'?n[1]:+(n[2]*100).toFixed(1),itemStyle:{color:i<3?C.g:C.gr}})),barMaxWidth:20,itemStyle:{borderRadius:[5,0,0,5]},label:{show:true,position:'left',color:C.ink,fontFamily:'Alexandria',fontSize:12,formatter:p=>nmode==='n'?p.value:p.value+'٪'}}]});
-builders['c-roles']=()=>({...ANIM,tooltip:{...TT,trigger:'item',formatter:p=>`<b>${p.name}</b><br>${p.value} · ${p.percent}٪`},legend:{...LEG,type:'scroll',top:'bottom',right:'center'},
- series:[{type:'pie',radius:['46%','72%'],center:['50%','44%'],padAngle:2,itemStyle:{borderRadius:6},label:{color:C.ink,fontFamily:'Alexandria',formatter:'{c}'},
-  data:[['أخصائيو التشغيل',12,C.g],['مأمورو التشغيل',10,'#b8913d'],['مشرفو التشغيل',5,C.gr],['نائب المدير',1,C.gr2],['مدير المشروع',1,'#3d3934']].map(([n,v,c])=>({name:n,value:v,itemStyle:{color:c}}))}],
- graphic:{type:'text',left:'center',top:'38%',style:{text:'29\nموظفاً',fill:C.ink,font:'600 20px Alexandria',textAlign:'center'}}});
-
-/* ----- facilities (sheet إدارة المرافق) ----- */
-const BR=['سابتكو السا للنقل','سابتكو المتخصصة','سابتكو الصيانة'];
-const SV=[['الغرف','غرفة'],['الغسيل','غسلة'],['مواقف الحافلات','موقف'],['مواقف السيارات','موقف'],['مساحة المكاتب','م²']];
-const FAC=[ /* [count, amount] per service: rooms, washes, bus parking, car parking, office */
- [[20,440000],[7783,389150],[77,16555],[28,5600],[35,27335]],
- [[7,154000],[1665,108225],[255,64600],[374,74800],[11,0]],
- [[7,204000],[0,0],[4,860],[108,21600],[96,40896]]];
-const SVC=[C.g,'#b8913d',C.gr,'#7a746c',C.gr2];
-builders['c-fac']=()=>{
- const d=SV.map((s,i)=>fb<0?[FAC.reduce((x,b)=>x+b[i][0],0),FAC.reduce((x,b)=>x+b[i][1],0)]:FAC[fb][i]);
- const tot=d.reduce((x,y)=>x+y[1],0);$('#fac-t').textContent=`اجمالي الإيرادات: ${f(tot)} ريال`;
- return {...ANIM,tooltip:{...TT,trigger:'item',formatter:p=>{const [c,v]=d[p.dataIndex];return `<b>${SV[p.dataIndex][0]}</b>`+row(SVC[p.dataIndex],'العدد',f(c)+' '+SV[p.dataIndex][1])+row('transparent','المبلغ',f(v)+' ريال')+row('transparent','الحصة',(v/tot*100).toFixed(1)+'٪')}},
- grid:{left:70,right:8,top:6,bottom:6,containLabel:true},xAxis:{type:'value',show:false,inverse:true,max:x=>Math.max(x.max,1)*1.25},
- yAxis:{type:'category',position:'right',inverse:true,data:SV.map(s=>s[0]),...AX,axisLabel:{...AX.axisLabel,color:C.ink,fontSize:13}},
- series:[{type:'bar',data:d.map((x,i)=>({value:x[1],itemStyle:{color:SVC[i]}})),barMaxWidth:30,itemStyle:{borderRadius:[6,0,0,6]},label:{show:true,position:'left',color:C.ink,fontFamily:'Alexandria',fontSize:12,formatter:p=>f(p.value)}}]};
-};
-builders['c-facb']=()=>({...ANIM,legend:{...LEG,type:'scroll',top:'bottom',right:'center'},
- tooltip:{...TT,formatter:p=>{const b=BR.indexOf(p[0].name);return `<b>${p[0].name}</b>`+p.map(x=>row(x.color,x.seriesName,f(x.value))).join('')+row('transparent','الإجمالي',f(FAC[b].reduce((s,y)=>s+y[1],0))+' ريال')}},
- grid:{left:16,right:8,top:8,bottom:44,containLabel:true},xAxis:{type:'value',...AX,inverse:true,axisLabel:{...AX.axisLabel,formatter:short}},
- yAxis:{type:'category',position:'right',inverse:true,data:BR,...AX,axisLabel:{...AX.axisLabel,color:C.ink,fontSize:13}},
- series:SV.map((s,i)=>({name:s[0],type:'bar',stack:'t',barMaxWidth:34,data:FAC.map((b,j)=>({value:b[i][1],itemStyle:{color:SVC[i],opacity:fb<0||fb===j?1:.22}})),emphasis:{focus:'series'}}))});
-
-/* ===== static blocks ===== */
-const cell=(n,u,t)=>`<div class="cell rv"><div class="num"><span data-to="${n}">0</span><small>${u}</small></div><p>${t}</p></div>`;
-$('#netk').innerHTML=[cell(17,'مسار','عدد المسارات'),cell(407,'نقطة','نقاط التوقف'),cell(101,'حافلة','حافلات التشغيل'),cell(224,'سائق','عدد السائقين'),cell(18,'ساعة','ساعات العمل'),cell(638,'كم','طول الشبكة')].join('');
-const li=a=>a.map(t=>`<div class="rv"><i></i><span>${t}</span></div>`).join('');
-$('#ach-l').innerHTML=li(['ارتفاع عدد مستخدمي تطبيق جدة','تفعيل الشاشات الداخلية بالمحطات','تركيب أجهزة TVM وفق كثافة الركاب','نمو الاشتراكات الشهرية','نمو الاشتراكات الأسبوعية','نمو الاشتراكات اليومية','زيادة اشتراكات الفئات الخاصة','معالجة وإغلاق تذاكر خدمة العملاء','تفعيل الدفع الإلكتروني عبر Visa وMastercard على أجهزة التحقق']);
-$('#ini').innerHTML=li(['الكشف الطبي الشامل المجاني للسائقين والموظفين بالتعاون مع مستشفى الأندلسية','إفطار صائم للسائقين خلال شهر رمضان','الاحتفال بيوم التأسيس مع الركاب','إعداد خطة الإخلاء للطوارئ وتجهيز المواقع بالعلامات الإرشادية','إعداد وتفعيل خطة إدارة الأزمات','تفعيل سجل المفقودات','تركيب كشافات جديدة لإضاءة الساحة','جاهزية المسجد للعاملين بالكراج']);
-$('#ch').innerHTML=li(['ضعف البنية التحتية لمحطات الحافلات','عدم اكتمال تخطيط وتجهيز الساحة','الأعطال المتكررة لأجهزة التحقق (الفاليديتر)، وتوقفها تلقائياً بسبب ارتفاع الحرارة','عدم إصدار ترخيص الدفاع المدني والسكن الجماعي']);
-$('#prop').innerHTML=['تطوير أجهزة الدفع لتقبل الدفع عند انقطاع الإنترنت أو ضعفه','تفعيل خدمة Wi-Fi المجانية للعملاء داخل الحافلات','تخصيص مدرب لفرع جدة لتدريب السائقين','دورات تدريبية للسائقين في التعامل مع الركاب','تفعيل برنامج الموظف المثالي','جولات دورية بين الفروع لتبادل الخبرات','ميزانية ربع سنوية لتنظيم الفعاليات','تجهيز الدور الأرضي للتأجير'].map(t=>`<div class="rv">${t}</div>`).join('');
-
-/* ===== filters ===== */
-const seg=(id,key,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b.dataset[key])});
-function periodAll(){kcards();rideTot();vioTot();revTot();$('#perl').textContent=PER[per].note;redraw('c-ride','c-vio','c-rev','c-ann')}
-seg('#per','p',v=>{per=v;periodAll()});
-seg('#rmode','m',v=>{rmode=v;redraw('c-ride')});
-seg('#rvm','m',v=>{rvm=v;redraw('c-rev')});
-seg('#vmode','m',v=>{vmode=v;redraw('c-vio')});
-seg('#nmode','m',v=>{nmode=v;redraw('c-nat')});
-seg('#fbr','b',v=>{fb=+v;redraw('c-fac','c-facb')});
-periodAll();
-['c-ride','c-vio','c-rev','c-ann','c-fleet','c-trips','c-nat','c-fac','c-facb'].forEach(id=>io.observe(document.getElementById(id)));
-
-/* ===== scroll motion ===== */
-const setNum=(el,v)=>{const d=+el.dataset.d||0;el.textContent=v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})};
-if(window.gsap&&window.ScrollTrigger&&!reduce){
- gsap.registerPlugin(ScrollTrigger);
- gsap.utils.toArray('.rv').forEach(el=>gsap.to(el,{opacity:1,y:0,duration:1.1,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 90%'}}));
- gsap.from('.hero h1',{y:80,opacity:0,duration:1.6,ease:'power4.out',delay:.2});
- gsap.fromTo('#gl',{opacity:1},{opacity:1,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
- gsap.to('#gl',{opacity:.18,ease:'none',scrollTrigger:{trigger:'#kpi',start:'top 80%',end:'top 20%',scrub:true}});
- gsap.utils.toArray('.xp').forEach(el=>{gsap.to(el,{clipPath:'inset(0% 0% 0% 0% round 0px)',ease:'none',scrollTrigger:{trigger:el,start:'top 95%',end:'top 15%',scrub:true}});gsap.to(el.querySelector('img'),{yPercent:8,ease:'none',scrollTrigger:{trigger:el,start:'top bottom',end:'bottom top',scrub:true}});gsap.from(el.querySelector('figcaption'),{y:50,opacity:0,duration:1.2,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 45%'}})});
- gsap.utils.toArray('.pb>.pbi').forEach(el=>gsap.fromTo(el,{yPercent:-6},{yPercent:6,ease:'none',scrollTrigger:{trigger:el.parentElement,start:'top bottom',end:'bottom top',scrub:true}}));
- gsap.to('#side',{x:'125vw',ease:'none',scrollTrigger:{trigger:'.road',start:'top bottom',end:'bottom top',scrub:true}});
- document.querySelectorAll('[data-to]').forEach(el=>{const o={v:0};gsap.to(o,{v:+el.dataset.to,duration:2.2,ease:'power2.out',scrollTrigger:{trigger:el,start:'top 88%'},onUpdate:()=>setNum(el,o.v)})});
-}else{
- document.querySelectorAll('.rv').forEach(e=>{e.style.opacity=1;e.style.transform='none'});
- document.querySelectorAll('[data-to]').forEach(el=>setNum(el,+el.dataset.to));
- const s=$('#side');if(s)s.style.transform='none';
- document.querySelectorAll('.xp').forEach(x=>x.style.clipPath='none');
-}
-
-/* ===== 3D: ring of monthly ridership bars (2025 dark, 2026 gold) ===== */
-if(window.THREE){
- const cv=$('#gl'),r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
- r.setPixelRatio(Math.min(devicePixelRatio,2));
- const sc=new THREE.Scene();sc.fog=new THREE.Fog(0x0b0a09,8,22);
- const cam=new THREE.PerspectiveCamera(40,1,.1,100);cam.position.set(0,3.2,11);
- sc.add(new THREE.AmbientLight(0xffffff,.25));
- const l1=new THREE.PointLight(0xffd9a0,2.2,40);l1.position.set(5,8,6);sc.add(l1);
- const l2=new THREE.PointLight(0x7a5a2a,1.6,30);l2.position.set(-6,2,-4);sc.add(l2);
- const g=new THREE.Group();sc.add(g);
- const gold=new THREE.MeshStandardMaterial({color:0xb98a3f,metalness:.95,roughness:.22});
- const dark=new THREE.MeshStandardMaterial({color:0x2a251f,metalness:.6,roughness:.5});
- const bars=[],N=22;
- for(let i=0;i<11;i++)[[R25[i],dark],[R26[i],gold]].forEach(([v,mt],j)=>{
-  const k=i*2+j,a=k/N*Math.PI*2,h=(v-280000)/150000*4.2+.4;
-  const m=new THREE.Mesh(new THREE.BoxGeometry(.34,1,.34),mt);
-  m.position.set(Math.cos(a)*3.4,0,Math.sin(a)*3.4);m.rotation.y=-a;m.userData.h=h;m.scale.y=.01;g.add(m);bars.push(m);
- });
- const ring=new THREE.Mesh(new THREE.TorusGeometry(1.4,.05,16,120),gold);ring.rotation.x=Math.PI/2;g.add(ring);
- const pg=new THREE.BufferGeometry(),P=900,pos=new Float32Array(P*3);
- for(let i=0;i<P*3;i++)pos[i]=(Math.random()-.5)*26;
- pg.setAttribute('position',new THREE.BufferAttribute(pos,3));
- const dust=new THREE.Points(pg,new THREE.PointsMaterial({color:0xd4a95c,size:.03,transparent:true,opacity:.7}));sc.add(dust);
- const size=()=>{const w=innerWidth,h=innerHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.position.z=w<700?15:11;cam.updateProjectionMatrix()};
- size();addEventListener('resize',size);
- let grow=reduce?1:0,mxp=0,myp=0,sp=0;
- if(!reduce&&window.gsap){const o={v:0};gsap.to(o,{v:1,duration:2.4,delay:.4,ease:'power3.out',onUpdate:()=>grow=o.v})}
- addEventListener('pointermove',e=>{mxp=e.clientX/innerWidth-.5;myp=e.clientY/innerHeight-.5});
- addEventListener('scroll',()=>{sp=scrollY/Math.max(1,document.body.scrollHeight-innerHeight)},{passive:true});
- const loop=t=>{
-  t*=.001;
-  bars.forEach((b,i)=>{const s=b.userData.h*grow*(1+Math.sin(t*1.2+i*.4)*.03);b.scale.y=Math.max(.01,s);b.position.y=s/2-1.6});
-  g.rotation.y=(reduce?0:t*.1)+sp*Math.PI*2+mxp*.4;g.rotation.x=myp*.15;
-  g.position.x=Math.sin(sp*Math.PI)*(innerWidth<700?0:-2.4);g.position.y=innerWidth<700?1.6:0;
-  cam.position.y=3.2-sp*4;cam.lookAt(0,0,0);dust.rotation.y=t*.02;
-  r.render(sc,cam);
-  if(!reduce)requestAnimationFrame(loop);
- };
- requestAnimationFrame(loop);
- if(reduce)addEventListener('scroll',()=>requestAnimationFrame(loop),{passive:true});
-}
-
-const cur=$('#cur');
-if(matchMedia('(pointer:fine)').matches){
- addEventListener('pointermove',e=>{cur.style.left=e.clientX+'px';cur.style.top=e.clientY+'px'});
- document.querySelectorAll('a,button,.cell,.prop div,.list div').forEach(el=>{el.addEventListener('pointerenter',()=>cur.classList.add('on'));el.addEventListener('pointerleave',()=>cur.classList.remove('on'))});
-}
-}
-</script>
+<script src="js/data.js"></script>
+<script src="js/logo-data.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>
