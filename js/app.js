@@ -128,8 +128,10 @@
   if (window.gsap && window.ScrollTrigger && !reduce) {
     document.documentElement.classList.remove('no-gsap');
     gsap.registerPlugin(ScrollTrigger);
-    gsap.utils.toArray('.rv').filter(el => !el.closest('.hero')).forEach(el => gsap.to(el, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 92%' } }));
-    gsap.to('.hero .rv', { opacity: 1, y: 0, duration: 1.4, ease: 'power4.out', stagger: .14, delay: .5 });
+    gsap.utils.toArray('.rv').filter(el => !el.closest('.hero,.opening')).forEach(el => gsap.to(el, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 92%' } }));
+    gsap.to('.opening .rv', { opacity: 1, y: 0, duration: 1.4, ease: 'power3.out', stagger: .2, delay: .6 });
+    gsap.to('.opening .in', { opacity: 0, ease: 'none', scrollTrigger: { trigger: '.opening', start: 'top top', end: '45% top', scrub: true } });
+    gsap.utils.toArray('.hero .rv').forEach((el, i) => gsap.to(el, { opacity: 1, y: 0, duration: 1.2, ease: 'power3.out', delay: i * .12, scrollTrigger: { trigger: '.hero', start: 'top 60%' } }));
     ScrollTrigger.batch('.kc', { start: 'top 90%', onEnter: b => gsap.from(b, { y: 50, opacity: 0, stagger: .12, duration: 1, ease: 'power3.out' }) });
     $$('[data-count]').forEach(el => { const o = { v: 0 }; gsap.to(o, { v: +el.dataset.to, duration: 2.2, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 88%' }, onUpdate: () => setNum(el, o.v) }); });
     $$('.xp').forEach(el => { gsap.to(el, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none', scrollTrigger: { trigger: el, start: 'top 95%', end: 'top 15%', scrub: true } });

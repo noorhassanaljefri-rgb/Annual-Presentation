@@ -52,6 +52,16 @@ h2.t{font-size:clamp(28px,3.4vw,42px);font-weight:600;max-width:820px}
 .no-js .rv,.no-gsap .rv{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}}
 
+/* opening: the depot */
+.opening{min-height:165svh;max-width:none;padding-top:0;padding-bottom:0}
+.opening .in::before{content:"";position:absolute;inset:auto 0 0 0;height:42%;background:linear-gradient(0deg,#0a0908e6,transparent);z-index:-1}
+.opening .in{position:sticky;top:0;height:100svh;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding-bottom:14vh}
+.opening .in p{margin:0;font-family:var(--f-head);font-size:clamp(26px,3.6vw,46px);font-weight:600;text-shadow:0 2px 30px #000}
+.opening .in .k{margin-bottom:10px}
+.cue{position:absolute;top:calc(100svh - 9vh);inset-inline:0;display:flex;justify-content:center}
+.cue i{width:22px;height:36px;border:1.5px solid #d1a74399;border-radius:14px;position:relative}
+.cue i::after{content:"";position:absolute;top:7px;left:50%;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:var(--gold);animation:cue 1.6s ease-in-out infinite}
+@keyframes cue{0%{transform:translateY(0);opacity:1}70%{transform:translateY(12px);opacity:0}100%{opacity:0}}
 /* hero */
 .hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding-top:120px}
 .hero .in{max-width:560px;margin-inline-start:0}
