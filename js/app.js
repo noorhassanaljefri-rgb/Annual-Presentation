@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const R = window.REPORT, X = window.CHARTS, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-  const { f, sum, pct, rng, PER, S } = X, M = R.months, LM = R.lastMonth;
+  const { f, sum, pct, rng, par, rlab, PER, S } = X, M = R.months, LM = R.lastMonth;
   const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const setNum = (el, v) => { const d = +el.dataset.d || 0; el.textContent = v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); };
@@ -20,12 +20,12 @@
   $('#org').textContent = R.org + ' · العرض السنوي'; $('#topyr').textContent = 'العرض السنوي ' + R.year; $('#yearTxt').textContent = 'لعام ' + R.year;
   $('#rideBig').dataset.to = r26;
   $('#rideH').textContent = `نمو ${((r26 / r25 - 1) * 100).toFixed(1)}٪ عن الفترة نفسها من ${R.prevYear}، بزيادة ${f(r26 - r25)} راكب`;
-  $('#rideCmp').innerHTML = `<div><b>${f(r26)}</b>ركاب ${R.year} حتى ${M[LM - 1]}</div><div><b>${f(r25)}</b>ركاب ${R.prevYear} للفترة نفسها</div><div><b>${f(r25full)}</b>ركاب ${R.prevYear} للسنة كاملة</div>`;
+  $('#rideCmp').innerHTML = `<div><b>${f(r26)}</b>ركاب ${R.year}</div><div><b>${f(r25)}</b>ركاب ${R.prevYear} للفترة نفسها</div><div><b>${f(r25full)}</b>ركاب ${R.prevYear} للسنة كاملة</div>`;
   const act = sum(rv.actual, 0, LM), tgt = sum(rv.target, 0, LM);
   $('#revH').textContent = `${(act / 1e6).toFixed(2)} مليون ريال، أي ${(act / tgt * 100).toFixed(1)}٪ من المستهدف`;
   $('#vioH').textContent = `انخفاض قيمة المخالفات ${Math.abs((v26 / v25 - 1) * 100).toFixed(1)}٪`;
   $('#v25big').textContent = f(v25); $('#v26big').textContent = f(v26);
-  $('#vioNote').textContent = `ريال، يناير إلى ${M[LM - 1]}. ${zeroMonths.length ? `أشهر بلا أي مخالفة في ${R.year}: ${zeroMonths.join('، ')}.` : ''}`;
+  $('#vioNote').textContent = `ريال في ${R.prevYear} مقابل ${R.year}، للفترة نفسها.`;
   const N = R.network, fleetN = sum(R.fleet.map(x => x[1]));
   $('#opsH').textContent = `${N.routes} مساراً و${N.stops} نقطة توقف على ${N.km} كيلومتراً`;
   $('#fleetCap').textContent = `${fleetN} حافلة جاهزة للتشغيل`; $('#fleetH').textContent = `الأسطول: ${fleetN} حافلة`;
@@ -62,8 +62,8 @@
     const mil = n => (n / 1e6).toFixed(2) + ' مليون';
     const K = [
       { t: 'نمو الإركاب', n: `<span class="up">${pct(c / p - 1)}</span>`, p: `ارتفع عدد الركاب من <b>${f(p)}</b> في ${R.prevYear} إلى <b>${f(c)}</b> في ${R.year}، بزيادة <b>${f(c - p)}</b> راكب.`, sp: rd.curr.slice(a, b), col: X.C.g },
-      { t: 'نمو الإيراد', n: `<span class="up">${pct(g)}</span>`, p: H1 ? `ارتفعت الإيرادات من <b>${mil(rv.prevH1.actual)}</b> ريال إلى <b>${mil(A)}</b> ريال، بزيادة <b>${mil(A - rv.prevH1.actual)}</b>.` : `إيراد ${rng(ra, b)} ارتفع من <b>${mil(x25)}</b> إلى <b>${mil(x26)}</b> ريال.`, sp: rv.actual.slice(a, b), col: X.C.g },
-      { t: 'تحقيق المستهدف', n: `<span class="${ach >= 1 ? 'up' : 'dn'}"><bdi dir="ltr">${(ach * 100).toFixed(1)}%</bdi></span>`, p: H1 ? `تحسن من <b>${Math.round(rv.prevH1.achievement * 100)}٪</b> في ${R.prevYear} إلى <b>${Math.round(ach * 100)}٪</b>، بزيادة <b>${Math.round(ach * 100 - rv.prevH1.achievement * 100)}</b> نقطة مئوية.` : `للفترة كاملة. ومقارنةً بالعام الماضي تحسنت نسبة ${rng(ra, b)} من <b>${(q25 * 100).toFixed(1)}٪</b> إلى <b>${(q26 * 100).toFixed(1)}٪</b>.`, sp: rv.actual.slice(a, b).map((v, i) => v / rv.target[a + i] * 100), col: ach >= 1 ? X.C.g : X.C.red },
+      { t: 'نمو الإيراد', n: `<span class="up">${pct(g)}</span>`, p: H1 ? `ارتفعت الإيرادات من <b>${mil(rv.prevH1.actual)}</b> ريال إلى <b>${mil(A)}</b> ريال، بزيادة <b>${mil(A - rv.prevH1.actual)}</b>.` : `الإيراد${par(rlab(S.per))} ارتفع من <b>${mil(x25)}</b> في ${R.prevYear} إلى <b>${mil(x26)}</b> ريال.`, sp: rv.actual.slice(a, b), col: X.C.g },
+      { t: 'تحقيق المستهدف', n: `<span class="${ach >= 1 ? 'up' : 'dn'}"><bdi dir="ltr">${(ach * 100).toFixed(1)}%</bdi></span>`, p: H1 ? `تحسن من <b>${Math.round(rv.prevH1.achievement * 100)}٪</b> في ${R.prevYear} إلى <b>${Math.round(ach * 100)}٪</b>، بزيادة <b>${Math.round(ach * 100 - rv.prevH1.achievement * 100)}</b> نقطة مئوية.` : `للفترة كاملة. ومقارنةً بـ ${R.prevYear}${par(rlab(S.per))} تحسنت من <b>${(q25 * 100).toFixed(1)}٪</b> إلى <b>${(q26 * 100).toFixed(1)}٪</b>.`, sp: rv.actual.slice(a, b).map((v, i) => v / rv.target[a + i] * 100), col: ach >= 1 ? X.C.g : X.C.red },
       { t: 'انخفاض قيمة المخالفات', n: `<span class="up">${pct(vc / vp - 1, 0)}</span>`, p: `من <b>${f(vp)}</b> إلى <b>${f(vc)}</b> ريال، بانخفاض <b>${f(vp - vc)}</b> ريال.`, sp: vi.curr.slice(a, b), col: X.C.g }
     ];
     $('#kcards').innerHTML = K.map((k, i) => `<div class="kc"><h3>${k.t} · <b style="color:var(--gold)">${lab}</b></h3><div class="num">${k.n}</div><p>${k.p}</p><div class="sp" id="sp${i}"></div></div>`).join('');
@@ -78,11 +78,11 @@
   function totals() {
     const { a, b, span: lab } = PER[S.per], ra = Math.max(a, ra0);
     const p = sum(rd.prev, a, b), c = sum(rd.curr, a, b);
-    $('#t-ride').innerHTML = `<span>${R.year} (${lab})<b>${f(c)}</b></span><span>${R.prevYear} (${lab})<b>${f(p)}</b></span><span>النمو<b class="up">${pct(c / p - 1)}</b></span>` + (S.per === 'all' ? `<span>${R.prevYear} السنة كاملة<b>${f(r25full)}</b></span>` : '');
+    $('#t-ride').innerHTML = `<span>${R.year}${par(lab)}<b>${f(c)}</b></span><span>${R.prevYear}${par(lab)}<b>${f(p)}</b></span><span>النمو<b class="up">${pct(c / p - 1)}</b></span>` + (S.per === 'all' ? `<span>${R.prevYear} السنة كاملة<b>${f(r25full)}</b></span>` : '');
     const A = sum(rv.actual, a, b), T = sum(rv.target, a, b), x5 = sum(rv.prevActual, ra, b), x6 = sum(rv.actual, ra, b);
-    $('#t-rev').innerHTML = `<span>الإيراد الفعلي (${lab})<b>${f(A, 2)}</b></span><span>المستهدف<b>${f(T)}</b></span><span>نسبة التحقق<b class="${A >= T ? 'up' : 'dn'}"><bdi dir="ltr">${(A / T * 100).toFixed(1)}%</bdi></b></span><span>الفرق<b class="${A >= T ? 'up' : 'dn'}"><bdi dir="ltr">${f(A - T, 2)}</bdi></b></span><span>نمو الإيراد (${rng(ra, b)})<b class="up">${pct(x6 / x5 - 1)}</b></span>`;
+    $('#t-rev').innerHTML = `<span>الإيراد الفعلي${par(lab)}<b>${f(A, 2)}</b></span><span>المستهدف<b>${f(T)}</b></span><span>نسبة التحقق<b class="${A >= T ? 'up' : 'dn'}"><bdi dir="ltr">${(A / T * 100).toFixed(1)}%</bdi></b></span><span>الفرق<b class="${A >= T ? 'up' : 'dn'}"><bdi dir="ltr">${f(A - T, 2)}</bdi></b></span><span>نمو الإيراد${par(rlab(S.per))}<b class="up">${pct(x6 / x5 - 1)}</b></span>`;
     const vp = sum(vi.prev, a, b), vc = sum(vi.curr, a, b);
-    $('#t-vio').innerHTML = `<span>${R.year} (${lab})<b>${f(vc)}</b></span><span>${R.prevYear} (${lab})<b>${f(vp)}</b></span><span>التغير<b class="up">${pct(vc / vp - 1)}</b></span>`;
+    $('#t-vio').innerHTML = `<span>${R.year}${par(lab)}<b>${f(vc)}</b></span><span>${R.prevYear}${par(lab)}<b>${f(vp)}</b></span><span>التغير<b class="up">${pct(vc / vp - 1)}</b></span>`;
   }
   /* click a month → detail panel */
   const detRide = i => { const p = rd.prev[i], c = rd.curr[i];
@@ -90,7 +90,7 @@
   const detRev = i => { const A = rv.actual[i], T = rv.target[i], P = rv.prevActual[i];
     $('#d-rev').innerHTML = `<b>${M[i]}</b>` + (A == null ? `<span class="miss">بيانات ${M[i]} ${R.year} غير متوفرة</span>` : `<span><em>الفعلي:</em> ${f(A, 2)}</span><span><em>المستهدف:</em> ${f(T)}</span><span><em>التحقق:</em> <bdi dir="ltr">${(A / T * 100).toFixed(1)}%</bdi></span>`) + (P != null && A != null ? `<span><em>مقابل ${R.prevYear}:</em> ${pct(A / P - 1)}</span>` : ''); };
   const bestRide = rd.curr.slice(0, LM).reduce((bi, v, i, arr) => (v / rd.prev[i] > arr[bi] / rd.prev[bi] ? i : bi), 0);
-  detRide(bestRide); detRev(LM - 1);
+  $('#d-ride').innerHTML = $('#d-rev').innerHTML = '<em>اختر شهراً من المخطط لعرض تفاصيله</em>';
   X.HOOKS['c-ride'] = ch => ch.on('click', e => detRide(PER[S.per].a + e.dataIndex));
   X.HOOKS['c-rev'] = ch => ch.on('click', e => detRev(PER[S.per].a + e.dataIndex));
 

@@ -138,6 +138,47 @@
   const rStarPivot = new THREE.Group(); rStarPivot.position.copy(star.c);
   rStarPivot.add(new THREE.Mesh(star.g, [reflMatF, reflMatS])); refl.add(rWord, rStarPivot);
 
+
+  /* ---------------- bus garage (closing scene) ----------------
+     Procedural Jeddah buses (silver body, black glass band, LED sign, headlights),
+     drawn with InstancedMesh: one draw call per part for the whole fleet.       */
+  const garage = new THREE.Group(); scene.add(garage);
+  const BW = 0.9, BH = 1.12, BL = 4.0, CLR = 0.14;
+  const ROWS = isSmall() ? 2 : 3, PER_ROW = isSmall() ? 6 : 11, GAP = 1.32, ROWZ = [-5, -9.2, -13.4];
+  const busCount = ROWS * PER_ROW;
+  const mSilver = new THREE.MeshStandardMaterial({ color: 0xc4c8cc, metalness: 0.65, roughness: 0.32, envMapIntensity: 0.7 });
+  const mGlass = new THREE.MeshStandardMaterial({ color: 0x07090b, metalness: 0.9, roughness: 0.12, envMapIntensity: 1 });
+  const mBlack = new THREE.MeshStandardMaterial({ color: 0x0d0d0f, metalness: 0.4, roughness: 0.5 });
+  const mTyre = new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.9 });
+  const mHead = new THREE.MeshBasicMaterial({ color: 0xfff4e0, toneMapped: false });
+  const mLed = new THREE.MeshBasicMaterial({ color: 0xff5a1f, toneMapped: false });
+  const parts = [ // [geometry, material, local offsets per bus]
+    [new THREE.BoxGeometry(BW, BH, BL), mSilver, [[0, CLR + BH / 2, 0]]],
+    [new THREE.BoxGeometry(BW * 1.012, BH * 0.4, BL * 0.93), mGlass, [[0, CLR + BH * 0.66, -0.06]]],
+    [new THREE.BoxGeometry(BW * 0.9, BH * 0.56, 0.03), mGlass, [[0, CLR + BH * 0.62, BL / 2 + 0.01]]],
+    [new THREE.BoxGeometry(BW * 0.98, BH * 0.3, 0.04), mBlack, [[0, CLR + BH * 0.2, BL / 2 + 0.01]]],
+    [new THREE.BoxGeometry(BW * 0.68, 0.12, BL * 0.3), mSilver, [[0, CLR + BH + 0.06, 0.4]]],
+    [new THREE.BoxGeometry(0.17, 0.055, 0.03), mHead, [[-BW * 0.34, CLR + BH * 0.19, BL / 2 + 0.035], [BW * 0.34, CLR + BH * 0.19, BL / 2 + 0.035]]],
+    [new THREE.BoxGeometry(BW * 0.62, 0.1, 0.03), mLed, [[0, CLR + BH * 0.92, BL / 2 + 0.03]]],
+    [new THREE.CylinderGeometry(0.2, 0.2, 0.16, 18).rotateZ(Math.PI / 2), mTyre, [[-BW / 2, 0.2, BL * 0.3], [BW / 2, 0.2, BL * 0.3], [-BW / 2, 0.2, -BL * 0.3], [BW / 2, 0.2, -BL * 0.3]]]
+  ];
+  const busSlots = [];
+  for (let r = 0; r < ROWS; r++) for (let i = 0; i < PER_ROW; i++) busSlots.push({ x: (i - (PER_ROW - 1) / 2) * GAP, z: ROWZ[r], d: r * 0.18 + Math.abs(i - (PER_ROW - 1) / 2) * 0.04 });
+  const inst = parts.map(([g, m, offs]) => { const im = new THREE.InstancedMesh(g, m, busCount * offs.length); im.frustumCulled = false; garage.add(im); return { im, offs }; });
+  const _m = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(1, 1, 1);
+  function placeGarage(g) { // g: 0 = hidden, 1 = all buses parked
+    busSlots.forEach((b, k) => {
+      const t = Math.min(1, Math.max(0, (g - b.d) / (1 - b.d * 0.9)));
+      const e = 1 - Math.pow(1 - t, 3); // ease-out: buses roll in from behind
+      inst.forEach(({ im, offs }) => offs.forEach((o, j) => {
+        _p.set(b.x + o[0], FLOOR_Y + o[1], b.z - (1 - e) * 14 + o[2]);
+        _m.compose(_p, _q, _s); im.setMatrixAt(k * offs.length + j, _m);
+      }));
+    });
+    inst.forEach(({ im }) => im.instanceMatrix.needsUpdate = true);
+    garage.visible = g > 0.01;
+  }
+  placeGarage(0);
   /* ---------------- floor: light pool + fine grid (shader) ---------------- */
   const floorMat = new THREE.ShaderMaterial({
     uniforms: U, transparent: true, depthWrite: false,
@@ -206,11 +247,11 @@
     fac:      { lx: -7.2, ly: 3.4, lz: -11, rx: 0.15, ry: 1.0, sc: 1.05, sep: 1, word: 0, tint: 0xad7c30, glow: 0.5, beam: 0.3, bx: -0.36, floor: 0.8, ring: 0.2, dust: 0.8, dim: 0.24, cam: [0, 1.4, 15] },
     achieve:  { lx: -7.2, ly: 3.4, lz: -11, rx: 0.15, ry: 0.4, sc: 1.05, sep: 0, word: 1, tint: 0xd1a743, glow: 0.8, beam: 0.6, bx: -0.34, floor: 1, ring: 0.5, dust: 1, dim: 0.28, cam: [0, 1.3, 15] },
     next:     { lx: -7.2, ly: 3.4, lz: -11, rx: 0.15, ry: 0.6, sc: 1, sep: 0.5, word: 0.6, tint: 0xb98a35, glow: 0.5, beam: 0.35, bx: -0.36, floor: 0.9, ring: 0.2, dust: 0.8, dim: 0.26, cam: [0, 1.3, 15] },
-    end:      { lx: 0, ly: 2.1, lz: -1, rx: 0, ry: 0, sc: 0.85, sep: 0, word: 1, tint: 0xc9963a, glow: 1.1, beam: 1, bx: 0, floor: 1, ring: 0.7, dust: 1.1, dim: 1, cam: [0, 1.6, 16.5] }
+    end:      { lx: 0, ly: 2.95, lz: -2, rx: 0.08, ry: 0, sc: 0.62, sep: 0, word: 1, tint: 0xc9963a, glow: 0.9, beam: 0.7, bx: 0, floor: 0.75, ring: 0.35, dust: 0.9, dim: 1, garage: 1, cam: [0, 4.4, 17] }
   };
-  const KEYS = ['lx', 'ly', 'lz', 'rx', 'ry', 'sc', 'sep', 'word', 'glow', 'beam', 'bx', 'floor', 'ring', 'dust', 'dim'];
+  const KEYS = ['lx', 'ly', 'lz', 'rx', 'ry', 'sc', 'sep', 'word', 'glow', 'beam', 'bx', 'floor', 'ring', 'dust', 'dim', 'garage'];
   const cur = {}, tgt = {}; const tintCur = new THREE.Color(KF.hero.tint), tintTgt = new THREE.Color(), camCur = new THREE.Vector3(...KF.hero.cam), camTgt = new THREE.Vector3();
-  KEYS.forEach(k => cur[k] = KF.hero[k]);
+  KEYS.forEach(k => cur[k] = KF.hero[k] || 0);
 
   let anchors = [];
   function measure() {
@@ -228,7 +269,7 @@
     }
     if (a && b && b !== a) t = ss(Math.min(1, Math.max(0, (y - a.y) / (b.y - a.y))));
     if (!a) return;
-    KEYS.forEach(k => tgt[k] = a.k[k] + (b.k[k] - a.k[k]) * t);
+    KEYS.forEach(k => tgt[k] = (a.k[k] || 0) + ((b.k[k] || 0) - (a.k[k] || 0)) * t);
     tintTgt.set(a.k.tint).lerp(new THREE.Color(b.k.tint), t);
     camTgt.set(...a.k.cam).lerp(new THREE.Vector3(...b.k.cam), t);
   }
@@ -281,7 +322,7 @@
     const k = 1 - Math.exp(-dt * 3.2);
     KEYS.forEach(n => cur[n] += ((tgt[n] ?? cur[n]) - cur[n]) * k);
     tintCur.lerp(tintTgt, k); camCur.lerp(camTgt, k);
-    const small = isSmall(), mx = small ? 0.12 : 1, ms = small ? 0.5 : 1, my = small ? 1.5 * cur.dim : 0;
+    const small = isSmall(), mx = small ? 0.12 : 1, ms = small ? 0.5 : 1, my = small ? 1.5 * cur.dim * (1 - cur.garage) + 0.6 * cur.garage : 0;
 
     // logo pose
     const float = reduce ? 0 : Math.sin(t * 0.8) * 0.12;
@@ -296,8 +337,9 @@
     wordMesh.visible = cur.word > 0.02;
     wordMesh.scale.setScalar(0.7 + 0.3 * cur.word); wordMesh.position.z = word.c.z - (1 - cur.word) * 3;
 
+    if (cur.garage > 0.005 || garage.visible) placeGarage(cur.garage);
     // reflection mirrors the logo across the floor
-    refl.visible = cur.floor > 0.1 && Math.abs(cur.rx) < 0.6;
+    refl.visible = cur.floor > 0.1 && Math.abs(cur.rx) < 0.6 && cur.garage < 0.5;
     refl.position.set(logo.position.x, 2 * FLOOR_Y - logo.position.y, logo.position.z);
     refl.rotation.set(-logo.rotation.x, logo.rotation.y, 0); refl.scale.set(logo.scale.x, -logo.scale.y, logo.scale.z);
     rWord.visible = wordMesh.visible; rWord.scale.copy(wordMesh.scale); rWord.position.copy(wordMesh.position);
@@ -317,7 +359,7 @@
 
     // camera with pointer parallax
     camera.position.set(camCur.x + pointer.nx * 0.6, camCur.y + pointer.ny * 0.35, camCur.z);
-    camera.lookAt(logo.position.x * 0.25, 0.1, -2);
+    camera.lookAt(logo.position.x * 0.25, 0.1 - cur.garage * 1.9, -2 - cur.garage * 3);
     canvas.style.opacity = (cur.dim * (small && cur.dim < 0.9 ? 0.6 : 1)).toFixed(3);
 
     renderer.render(scene, camera);

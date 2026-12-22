@@ -9,11 +9,14 @@
   const cum = a => { let t = 0; return a.map(v => v == null ? null : (t += v)); };
   const firstPrevRev = R.revenue.prevActual.findIndex(v => v != null); // 3 = April
   const PER = {
-    all: { a: 0, b: LM, show: 12, lab: String(R.year), span: 'حتى ' + M[LM - 1], note: 'بيانات ' + R.year + ' حتى ' + M[LM - 1] + '، وديسمبر لم يكتمل بعد' },
-    h1: { a: 0, b: 6, show: 6, lab: 'النصف الأول', span: 'النصف الأول', note: 'يناير إلى يونيو' },
-    h2: { a: 6, b: LM, show: LM, lab: 'النصف الثاني', span: 'النصف الثاني', note: 'يوليو إلى ' + M[LM - 1] + '، وديسمبر لم يكتمل بعد' }
+    all: { a: 0, b: LM, show: 12, lab: String(R.year), span: '', note: 'بيانات ديسمبر ' + R.year + ' لم تكتمل بعد' },
+    h1: { a: 0, b: 6, show: 6, lab: 'النصف الأول', span: 'النصف الأول', note: 'النصف الأول من ' + R.year },
+    h2: { a: 6, b: LM, show: LM, lab: 'النصف الثاني', span: 'النصف الثاني', note: 'بيانات ديسمبر ' + R.year + ' لم تكتمل بعد' }
   };
   const rng = (a, b) => M[a] + ' إلى ' + M[b - 1];
+  const par = l => l ? ` (${l})` : '';
+  /* label for the revenue comparison window (2025 revenue starts in April) */
+  const rlab = per => { const p = PER[per], ra = Math.max(p.a, firstPrevRev); return ra === p.a ? p.span : per === 'all' ? 'من ' + M[ra] : rng(ra, p.b); };
   const S = { per: 'all', rmode: 'm', vmode: 'm', rvm: 't', nmode: 'n', fb: -1 };
 
   const C = { g: '#d1a743', g2: '#a77b35', gr: '#9a948b', gr2: '#5b564f', red: '#e2574c', ink: '#f3ece1', mut: '#a59c8e', line: '#2a2621', green: '#9fd49a' };
@@ -83,11 +86,11 @@
   /* annual comparison — three panels */
   B['c-ann'] = () => {
     const { a, b, span: lab } = PER[S.per], ra = Math.max(a, firstPrevRev), nar = innerWidth < 760, full = S.per === 'all';
-    const P = [{ t: 'إجمالي الركاب', u: ' راكب', c: [`2025 (${lab})`, `2026 (${lab})`], v: [sum(R.ridership.prev, a, b), sum(R.ridership.curr, a, b)] },
-      { t: 'الإيراد الفعلي (ريال)', u: ' ريال', c: [`2025 (${rng(ra, b)})`, `2026 (${rng(ra, b)})`], v: [sum(R.revenue.prevActual, ra, b), sum(R.revenue.actual, ra, b)] },
-      { t: 'قيمة المخالفات (ريال)', u: ' ريال', c: [`2025 (${lab})`, `2026 (${lab})`], v: [sum(R.violations.prev, a, b), sum(R.violations.curr, a, b)] }];
-    if (full) { P[0].c.unshift('2025 السنة كاملة'); P[0].v.unshift(sum(R.ridership.prev)); P[1].c.unshift('2025 ' + rng(firstPrevRev, 12)); P[1].v.unshift(sum(R.revenue.prevActual)); P[2].c.unshift('2025 السنة كاملة'); P[2].v.unshift(sum(R.violations.prev)); }
-    const col = c => c.startsWith('2026') ? C.g : /كاملة|ديسمبر/.test(c) ? C.gr2 : C.gr;
+    const P = [{ t: 'إجمالي الركاب', u: ' راكب', c: [`2025${par(lab)}`, `2026${par(lab)}`], v: [sum(R.ridership.prev, a, b), sum(R.ridership.curr, a, b)] },
+      { t: 'الإيراد الفعلي (ريال)', u: ' ريال', c: [`2025${par(rlab(S.per))}`, `2026${par(rlab(S.per))}`], v: [sum(R.revenue.prevActual, ra, b), sum(R.revenue.actual, ra, b)] },
+      { t: 'قيمة المخالفات (ريال)', u: ' ريال', c: [`2025${par(lab)}`, `2026${par(lab)}`], v: [sum(R.violations.prev, a, b), sum(R.violations.curr, a, b)] }];
+    if (full) { P[0].c.unshift('2025 السنة كاملة'); P[0].v.unshift(sum(R.ridership.prev)); P[1].c.unshift('2025 كاملة (من ' + M[firstPrevRev] + ')'); P[1].v.unshift(sum(R.revenue.prevActual)); P[2].c.unshift('2025 السنة كاملة'); P[2].v.unshift(sum(R.violations.prev)); }
+    const col = c => c.startsWith('2026') ? C.g : /كاملة/.test(c) ? C.gr2 : C.gr;
     const box = i => nar ? { left: '2%', width: '96%', top: (i * 33.3 + 5) + '%', height: '24%' } : { left: (68 - i * 33) + '%', width: '30%', top: 40, bottom: 6 };
     return { ...ANIM, title: P.map((x, i) => ({ text: x.t, left: nar ? 'center' : (83 - i * 33) + '%', top: nar ? (i * 33.3) + '%' : 0, textAlign: 'center', textStyle: { color: C.ink, fontFamily: FONT, fontSize: 14, fontWeight: 500 } })),
       tooltip: { ...TT, trigger: 'item', formatter: p => `<b>${p.name}</b><br>${f(p.value)}${P[p.seriesIndex].u}` },
@@ -135,7 +138,7 @@
   }
   function draw(id) { if (charts[id] && B[id]) charts[id].setOption(B[id](), { notMerge: false, replaceMerge: ['series', 'xAxis', 'yAxis', 'grid', 'title'] }); }
   const HOOKS = {};
-  window.CHARTS = { B, S, PER, f, sum, cum, pct, rng, firstPrevRev, draw, charts, HOOKS, C, TT, ANIM, FONT,
+  window.CHARTS = { B, S, PER, f, sum, cum, pct, rng, par, rlab, firstPrevRev, draw, charts, HOOKS, C, TT, ANIM, FONT,
     observe: ids => ids.forEach(id => { const el = document.getElementById(id); if (el) io.observe(el); }),
     redraw: (...ids) => ids.forEach(draw) };
 })();
