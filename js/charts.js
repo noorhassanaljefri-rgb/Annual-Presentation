@@ -9,9 +9,9 @@
   const cum = a => { let t = 0; return a.map(v => v == null ? null : (t += v)); };
   const firstPrevRev = R.revenue.prevActual.findIndex(v => v != null); // 3 = April
   const PER = {
-    all: { a: 0, b: LM, show: 12, lab: String(R.year), span: '', note: 'بيانات ديسمبر ' + R.year + ' لم تكتمل بعد' },
+    all: { a: 0, b: LM, show: 12, lab: String(R.year), span: '', note: '' },
     h1: { a: 0, b: 6, show: 6, lab: 'النصف الأول', span: 'النصف الأول', note: 'النصف الأول من ' + R.year },
-    h2: { a: 6, b: LM, show: LM, lab: 'النصف الثاني', span: 'النصف الثاني', note: 'بيانات ديسمبر ' + R.year + ' لم تكتمل بعد' }
+    h2: { a: 6, b: LM, show: LM, lab: 'النصف الثاني', span: 'النصف الثاني', note: '' }
   };
   const rng = (a, b) => M[a] + ' إلى ' + M[b - 1];
   const par = l => l ? ` (${l})` : '';
@@ -53,7 +53,7 @@
     if (S.vmode === 'c') { p = cum(p); c = cum(c); }
     return { ...ANIM, legend: { ...LEG, data: ['قيمة المخالفات 2026', 'قيمة المخالفات 2025'] }, grid: { left: 8, right: 8, top: 44, bottom: 8, containLabel: true },
       tooltip: { ...TT, axisPointer: { type: 'line', lineStyle: { color: C.g2 } }, formatter: q => { const v5 = q.find(x => x.seriesName.includes('2025'))?.value, v6 = q.find(x => x.seriesName.includes('2026'))?.value;
-        return `<b>${q[0].name}${S.vmode === 'c' ? ' (تراكمي)' : ''}</b>` + row(C.g, '2026', f(v6) + ' ريال') + row(C.gr, '2025', f(v5) + ' ريال') + (q[0].name === M[11] ? '<div style="color:#d9c9a8;font-size:12px;margin-top:4px">ديسمبر 2026 لم يكتمل بعد</div>' : ''); } },
+        return `<b>${q[0].name}${S.vmode === 'c' ? ' (تراكمي)' : ''}</b>` + row(C.g, '2026', f(v6) + ' ريال') + row(C.gr, '2025', f(v5) + ' ريال'); } },
       xAxis: { type: 'category', data: M.slice(a, show), boundaryGap: false, ...AX }, yAxis: { type: 'value', ...AX, axisLabel: { ...AX.axisLabel, formatter: short } },
       series: [{ name: 'قيمة المخالفات 2025', type: 'line', data: p, smooth: .25, symbol: 'circle', symbolSize: 7, lineStyle: { width: 2.5, color: C.gr }, itemStyle: { color: C.gr }, areaStyle: { color: '#9a948b14' }, emphasis: { focus: 'series' } },
         { name: 'قيمة المخالفات 2026', type: 'line', data: c, smooth: .25, symbol: 'circle', symbolSize: 8, lineStyle: { width: 3.5, color: C.g }, itemStyle: { color: C.g }, areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: '#d1a74355' }, { offset: 1, color: '#d1a74300' }]) }, emphasis: { focus: 'series' } }] };

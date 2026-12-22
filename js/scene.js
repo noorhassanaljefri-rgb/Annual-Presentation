@@ -146,8 +146,7 @@
      Closing: buses roll back in and park.                                        */
   const fleet = new THREE.Group(); scene.add(fleet);
   const BW = 0.9, BH = 1.15, BL = 4.1, CLR = 0.14;
-  // side-on parking lanes: buses stand nose-to-tail, doors toward the viewer, and drive out across the screen (+x)
-  const ROWS = 3, PER_ROW = isSmall() ? 2 : 4, GAP = BL + 0.95, ROWZ = [0.6, -3.6, -7.8], HEAD = Math.PI / 2;
+  const ROWS = 3, PER_ROW = isSmall() ? 4 : 9, GAP = 1.45, ROWZ = [-1.4, -6.4, -11.4];
   const TL = new THREE.TextureLoader();
   function profile(len, h, rt, rb) { const s = new THREE.Shape(), a = -len / 2, b = len / 2;
     s.moveTo(a + rb, 0); s.lineTo(b - rb, 0); s.quadraticCurveTo(b, 0, b, rb); s.lineTo(b, h - rt); s.quadraticCurveTo(b, h, b - rt, h);
@@ -184,8 +183,7 @@
   const slots = []; let seed = 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (let r = 0; r < ROWS; r++) for (let i = 0; i < PER_ROW; i++) {
     const mid = (PER_ROW - 1) / 2;
-    // lead bus (front of the lane, largest x) leaves first; rows follow each other
-    slots.push({ x: (i - mid) * GAP + (r % 2 ? GAP * 0.35 : 0), z: ROWZ[r], s: r * 0.22 + (PER_ROW - 1 - i) * 0.09 + rnd() * 0.03, a: r * 0.12 + i * 0.06, ph: rnd() * 6.28 });
+    slots.push({ x: (i - mid) * GAP, z: ROWZ[r], s: r * 0.2 + Math.abs(i - mid) * 0.02 + rnd() * 0.05, a: r * 0.12 + Math.abs(i - mid) * 0.03, ph: rnd() * 6.28 });
   }
   const N_BUS = slots.length, smallScreen = isSmall();
   const inst = PARTS.map(([g, m, offs, kind]) => {
@@ -194,27 +192,26 @@
     fleet.add(im); return { im, offs, kind };
   });
   const COL = { 1: new THREE.Color(1, 0.96, 0.86), 2: new THREE.Color(1, 0.36, 0.1), 3: new THREE.Color(0.55, 0.5, 0.42) }, _c = new THREE.Color();
-  const _m = new THREE.Matrix4(), _bm = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(1, 1, 1);
+  const _m = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(1, 1, 1), _o = new THREE.Vector3();
   const clamp01 = v => Math.min(1, Math.max(0, v));
   function placeFleet(drive, park, t) {
     const show = drive < 0.999 || park > 0.001; fleet.visible = show; if (!show) return;
     slots.forEach((b, k) => {
-      let dx = 0, lights = 0, shake = 0;
+      let dz = 0, lights = 0, shake = 0;
       if (park > 0.001) { // closing: roll in from behind and park, lights on
         const e = 1 - Math.pow(1 - clamp01((park - b.a) / (1 - b.a * 0.9)), 3);
-        dx = -(1 - e) * 24; lights = 0.75;
+        dz = -(1 - e) * 16; lights = 0.75;
       } else {            // opening: ignition, idle, then accelerate forward out of the depot
         const lt = clamp01((drive - b.s * 0.55) / 0.45);
         lights = clamp01(lt / 0.12);
         const mv = clamp01((lt - 0.14) / 0.86);
-        dx = Math.pow(mv, 2.1) * 34;
+        dz = Math.pow(mv, 2.1) * 30;
         shake = lights * (1 - mv) * 0.012;
       }
       const bob = shake ? Math.sin(t * 38 + b.ph) * shake : 0;
-      // bus transform (heading +x) × part offset
-      _p.set(b.x + dx, FLOOR_Y + bob, b.z); _q.setFromEuler(_e.set(0, HEAD, bob * 0.6)); _bm.compose(_p, _q, _s);
       inst.forEach(({ im, offs, kind }) => offs.forEach((o, j) => {
-        _p.set(o[0], o[1] - (kind === 3 ? bob : 0), o[2]); _q.setFromEuler(_e.set(0, o[3], 0)); _m.compose(_p, _q, _s).premultiply(_bm);
+        _p.set(b.x + o[0], FLOOR_Y + o[1] + (kind === 3 ? 0 : bob), b.z + dz + o[2]);
+        _q.setFromEuler(_e.set(0, o[3], kind === 3 ? 0 : bob * 0.6)); _m.compose(_p, _q, _s);
         const n = k * offs.length + j; im.setMatrixAt(n, _m);
         if (kind) { _c.copy(COL[kind]).multiplyScalar(kind === 2 ? 0.15 + 0.85 * lights : lights); im.setColorAt(n, _c); }
       }));
@@ -229,11 +226,9 @@
   const lineMat = fm(new THREE.MeshBasicMaterial({ color: 0xd9d2c2, depthWrite: false }), 0.55);
   const laneMat = fm(new THREE.MeshBasicMaterial({ color: 0xd1a743, depthWrite: false }), 0.6);
   const W_ALL = PER_ROW * GAP;
-  ROWZ.forEach((z, r) => {
-    const off = r % 2 ? GAP * 0.35 : 0;
-    for (let i = 0; i <= PER_ROW; i++) { const l = new THREE.Mesh(new THREE.PlaneGeometry(0.05, BW + 0.7).rotateX(-Math.PI / 2), lineMat); l.position.set((i - PER_ROW / 2) * GAP + off, FLOOR_Y + 0.012, z); l.renderOrder = 5; depot.add(l); }
-    [-1, 1].forEach(sd => { const e = new THREE.Mesh(new THREE.PlaneGeometry(W_ALL + 6, 0.05).rotateX(-Math.PI / 2), lineMat); e.position.set(off, FLOOR_Y + 0.012, z + sd * (BW / 2 + 0.35)); e.renderOrder = 5; depot.add(e); });
-    const lane = new THREE.Mesh(new THREE.PlaneGeometry(W_ALL + 30, 0.07).rotateX(-Math.PI / 2), laneMat); lane.position.set(0, FLOOR_Y + 0.013, z + BW / 2 + 1.0); lane.renderOrder = 5; depot.add(lane);
+  ROWZ.forEach(z => {
+    for (let i = 0; i <= PER_ROW; i++) { const l = new THREE.Mesh(new THREE.PlaneGeometry(0.05, BL + 0.7).rotateX(-Math.PI / 2), lineMat); l.position.set((i - PER_ROW / 2) * GAP, FLOOR_Y + 0.012, z); l.renderOrder = 5; depot.add(l); }
+    const lane = new THREE.Mesh(new THREE.PlaneGeometry(W_ALL, 0.07).rotateX(-Math.PI / 2), laneMat); lane.position.set(0, FLOOR_Y + 0.013, z + BL / 2 + 0.45); lane.renderOrder = 5; depot.add(lane);
   });
   const stripMat = fm(new THREE.MeshBasicMaterial({ color: 0xfff1d6, toneMapped: false }), 1);
   [-0.5, -5, -9.6, -14].forEach(z => { const s = new THREE.Mesh(new THREE.BoxGeometry(W_ALL + 3, 0.06, 0.22), stripMat); s.position.set(0, FLOOR_Y + 7.2, z); depot.add(s); });
@@ -241,7 +236,7 @@
   ROWZ.forEach(z => [-1, 1].forEach(sd => { const p = new THREE.Mesh(new THREE.BoxGeometry(0.45, 9, 0.45), pillarMat); p.position.set(sd * (W_ALL / 2 + 1.1), FLOOR_Y + 4.5, z - 2.4); depot.add(p); }));
   const wallMat = fm(new THREE.MeshStandardMaterial({ color: 0x15120f, roughness: 0.95, envMapIntensity: 0 }), 1);
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(70, 16), wallMat); wall.position.set(0, FLOOR_Y + 8, -16.4); depot.add(wall);
-  const bayLights = ROWZ.map(z => { const l = new THREE.PointLight(0xffe7bf, 0, 18, 1.6); l.position.set(0, FLOOR_Y + 6.6, z + 1); scene.add(l); return l; });
+  const bayLights = ROWZ.map(z => { const l = new THREE.PointLight(0xffe7bf, 0, 14, 1.6); l.position.set(0, FLOOR_Y + 6.6, z + 1); scene.add(l); return l; });
   function setDepot(v) { depot.visible = v > 0.01; fadeMats.forEach(m => m.opacity = m.userData.op * v); bayLights.forEach(l => l.intensity = 2.2 * v); }
 
   /* soft contact shadows for the fleet (desktop) */
@@ -311,7 +306,7 @@
      word: word opacity · tint: atmosphere colour · glow/beam/floor/ring/dust: shader levels
      dim: canvas brightness under content (keeps text readable) · bx: beam x (−.5...5)          */
   const KF = {
-    depot:    { lx: 0, ly: 3.3, lz: -15.6, rx: 0, ry: 0, sc: 1.05, sep: 0, word: 1, tint: 0xc9963a, glow: 0.45, beam: 0.25, bx: 0, floor: 1, ring: 0, dust: 0.35, dim: 1, drive: 0, depot: 1, cam: [0, 4.6, 15.5] },
+    depot:    { lx: 0, ly: 3.4, lz: -15.6, rx: 0, ry: 0, sc: 1.05, sep: 0, word: 1, tint: 0xc9963a, glow: 0.45, beam: 0.25, bx: 0, floor: 1, ring: 0, dust: 0.35, dim: 1, drive: 0, depot: 1, cam: [0, 5.6, 15.5] },
     hero:     { lx: -3.7, ly: 0.15, lz: 0, rx: 0, ry: 0.38, sc: 0.72, sep: 0, word: 1, tint: 0xc9963a, glow: 1, beam: 1, bx: -0.26, floor: 1, ring: 0.5, dust: 0.9, dim: 1, cam: [1.6, 1.0, 15] },
     summary:  { lx: -7.2, ly: 3.4, lz: -11, rx: 0.15, ry: 0.6, sc: 0.85, sep: 0, word: 1, tint: 0xb98a35, glow: 0.6, beam: 0.4, bx: -0.35, floor: 0.9, ring: 0.2, dust: 0.7, dim: 0.26, cam: [0, 1.2, 15] },
     ride:     { lx: -7.2, ly: 3.4, lz: -11, rx: 0.15, ry: 0.9, sc: 1, sep: 1, word: 0.15, tint: 0xc9a45e, glow: 0.55, beam: 0.3, bx: -0.38, floor: 0.8, ring: 0.15, dust: 0.8, dim: 0.26, cam: [0, 1.4, 15] },
@@ -438,7 +433,7 @@
 
     // camera with pointer parallax
     camera.position.set(camCur.x + pointer.nx * 0.6, camCur.y + pointer.ny * 0.35, camCur.z);
-    camera.lookAt(logo.position.x * 0.25 * (1 - cur.depot), 0.1 - cur.garage * 1.9 - cur.depot * 0.7, -2 - cur.garage * 3 - cur.depot * 4.5);
+    camera.lookAt(logo.position.x * 0.25 * (1 - cur.depot), 0.1 - cur.garage * 1.9 - cur.depot * 0.9, -2 - cur.garage * 3 - cur.depot * 5);
     canvas.style.opacity = (cur.dim * (small && cur.dim < 0.9 ? 0.6 : 1)).toFixed(3);
 
     renderer.render(scene, camera);
