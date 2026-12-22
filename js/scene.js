@@ -318,7 +318,7 @@
     fac:      { lx: -7.2, ly: 3.4, lz: -11, rx: 0.15, ry: 1.0, sc: 1.05, sep: 1, word: 0, tint: 0xad7c30, glow: 0.5, beam: 0.3, bx: -0.36, floor: 0.8, ring: 0.2, dust: 0.8, dim: 0.24, cam: [0, 1.4, 15] },
     achieve:  { lx: -7.2, ly: 3.4, lz: -11, rx: 0.15, ry: 0.4, sc: 1.05, sep: 0, word: 1, tint: 0xd1a743, glow: 0.8, beam: 0.6, bx: -0.34, floor: 1, ring: 0.5, dust: 1, dim: 0.28, cam: [0, 1.3, 15] },
     next:     { lx: -7.2, ly: 3.4, lz: -11, rx: 0.15, ry: 0.6, sc: 1, sep: 0.5, word: 0.6, tint: 0xb98a35, glow: 0.5, beam: 0.35, bx: -0.36, floor: 0.9, ring: 0.2, dust: 0.8, dim: 0.26, cam: [0, 1.3, 15] },
-    end:      { lx: 0, ly: 2.95, lz: -2, rx: 0.08, ry: 0, sc: 0.62, sep: 0, word: 1, tint: 0xc9963a, glow: 0.9, beam: 0.7, bx: 0, floor: 0.75, ring: 0.35, dust: 0.9, dim: 1, garage: 1, cam: [0, 4.4, 17] }
+    end:      { lx: 0, ly: 2.2, lz: -2, rx: 0.08, ry: 0, sc: 0.62, sep: 0, word: 1, tint: 0xc9963a, glow: 0.9, beam: 0.7, bx: 0, floor: 0.75, ring: 0.35, dust: 0.9, dim: 1, garage: 1, cam: [0, 4.4, 17] }
   };
   const KEYS = ['lx', 'ly', 'lz', 'rx', 'ry', 'sc', 'sep', 'word', 'glow', 'beam', 'bx', 'floor', 'ring', 'dust', 'dim', 'garage', 'drive', 'depot'];
   const DEF = { drive: 1, garage: 0, depot: 0 };
@@ -432,6 +432,16 @@
     key.target.position.copy(logo.position); rim.target.position.copy(logo.position);
 
     // camera with pointer parallax
+    // closing garage: widen the view and lift the fleet into the upper part of the screen,
+    // so the parked buses never sit behind «شكراً لكم» (matters most on wide, short screens)
+    const wide = Math.max(0, Math.min(1, (innerWidth / innerHeight - 1.4) / 0.8));
+    const baseFov = innerWidth < 760 ? 44 : 32, fov = baseFov + cur.garage * (6 + 6 * wide);
+    const lift = cur.garage * (0.09 + 0.05 * wide);
+    if (Math.abs(camera.fov - fov) > 0.01 || Math.abs((camera.view ? camera.view.offsetY : 0) - lift * innerHeight) > 0.5) {
+      camera.fov = fov;
+      if (lift > 0.001) camera.setViewOffset(innerWidth, innerHeight, 0, lift * innerHeight, innerWidth, innerHeight); else camera.clearViewOffset();
+      camera.updateProjectionMatrix();
+    }
     camera.position.set(camCur.x + pointer.nx * 0.6, camCur.y + pointer.ny * 0.35, camCur.z);
     camera.lookAt(logo.position.x * 0.25 * (1 - cur.depot), 0.1 - cur.garage * 1.9 - cur.depot * 0.9, -2 - cur.garage * 3 - cur.depot * 5);
     canvas.style.opacity = (cur.dim * (small && cur.dim < 0.9 ? 0.6 : 1)).toFixed(3);
