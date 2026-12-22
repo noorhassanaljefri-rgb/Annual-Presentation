@@ -30,7 +30,7 @@
   let maxDPR = Math.min(devicePixelRatio || 1, isSmall() ? 1.5 : 1.75);
   renderer.setPixelRatio(maxDPR);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.9;
+  renderer.toneMappingExposure = 0.78;
   renderer.outputEncoding = THREE.sRGBEncoding;
 
   const scene = new THREE.Scene();
@@ -78,7 +78,7 @@
         float bx=p.x-uBeamX*asp; float w=.10+.32*(1.-uv.y);
         float beam=smoothstep(w,0.,abs(bx))*smoothstep(.0,.9,uv.y)*uBeam;
         beam*=.55+.45*sm2;
-        vec3 col=base+uTint*(g*.32+beam*.16+sm*sm*.06*uGlow);
+        vec3 col=base+uTint*(g*.22+beam*.1+sm*sm*.045*uGlow);
         // vignette + subtle grain
         col*=1.-smoothstep(.45,1.25,length(p*vec2(.85,1.2)));
         col+= (hash(uv*uRes+uTime)-.5)*.012;
@@ -107,8 +107,8 @@
   // gold with a moving light-sweep injected into the standard PBR shader
   function goldMaterial(face) {
     const m = new THREE.MeshPhysicalMaterial(face
-      ? { color: 0xc88f2e, metalness: 1, roughness: 0.25, clearcoat: 0.35, clearcoatRoughness: 0.25, envMapIntensity: 0.6 }
-      : { color: 0x7a5218, metalness: 1, roughness: 0.4, envMapIntensity: 0.45 });
+      ? { color: 0x9a6a1c, metalness: 1, roughness: 0.3, clearcoat: 0.3, clearcoatRoughness: 0.3, envMapIntensity: 0.42 }
+      : { color: 0x4e3410, metalness: 1, roughness: 0.45, envMapIntensity: 0.3 });
     m.onBeforeCompile = sh => {
       sh.uniforms.uTime = U.uTime; sh.uniforms.uPulse = U.uPulse; sh.uniforms.uHover = HOVER;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWPos;')
@@ -116,7 +116,7 @@
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTime,uPulse,uHover; varying vec3 vWPos;')
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
           float sweep=smoothstep(.55,0.,abs(vWPos.x+vWPos.y*.6-mod(uTime*2.2,26.)+13.));
-          totalEmissiveRadiance+=vec3(1.,.78,.42)*(sweep*.55+uHover*.18+uPulse*.6);`);
+          totalEmissiveRadiance+=vec3(1.,.74,.36)*(sweep*.28+uHover*.12+uPulse*.45);`);
     };
     return m;
   }
@@ -186,8 +186,8 @@
 
   /* ---------------- lights ---------------- */
   scene.add(new THREE.AmbientLight(0xffffff, 0.08));
-  const key = new THREE.SpotLight(0xffe2b0, 3, 70, Math.PI / 6, 0.6, 1.2); key.position.set(-8, 12, 10); scene.add(key, key.target);
-  const rim = new THREE.SpotLight(0xffb85c, 5, 60, Math.PI / 5, 0.6, 1.2); rim.position.set(8, 6, -10); scene.add(rim, rim.target);
+  const key = new THREE.SpotLight(0xffe2b0, 2.3, 70, Math.PI / 6, 0.6, 1.2); key.position.set(-8, 12, 10); scene.add(key, key.target);
+  const rim = new THREE.SpotLight(0xffb85c, 3.6, 60, Math.PI / 5, 0.6, 1.2); rim.position.set(8, 6, -10); scene.add(rim, rim.target);
   const fill = new THREE.DirectionalLight(0xbfd2ff, 0.2); fill.position.set(6, 2, 10); scene.add(fill);
 
   /* ---------------- scroll keyframes ----------------
@@ -195,18 +195,18 @@
      word: word opacity · tint: atmosphere colour · glow/beam/floor/ring/dust: shader levels
      dim: canvas brightness under content (keeps text readable) · bx: beam x (−.5...5)          */
   const KF = {
-    hero:     { lx: -3.0, ly: 0.15, lz: 0, rx: 0, ry: 0.38, sc: 0.8, sep: 0, word: 1, tint: 0xd1a743, glow: 1, beam: 1, bx: -0.24, floor: 1, ring: 0.6, dust: 1, dim: 1, cam: [1.6, 1.0, 15] },
-    summary:  { lx: 3.6, ly: 2.2, lz: -5, rx: 0.1, ry: -0.55, sc: 0.9, sep: 0, word: 1, tint: 0xc9963a, glow: 0.7, beam: 0.5, bx: 0.3, floor: 1, ring: 0.3, dust: 0.8, dim: 0.42, cam: [0, 1.2, 15] },
-    ride:     { lx: -4.2, ly: 1.2, lz: -4, rx: 0, ry: 0.9, sc: 1, sep: 1, word: 0.15, tint: 0xd8b36a, glow: 0.6, beam: 0.3, bx: -0.35, floor: 0.8, ring: 0.2, dust: 0.9, dim: 0.34, cam: [0, 1.4, 15] },
-    revenue:  { lx: 4.4, ly: 1.4, lz: -5, rx: -0.1, ry: -1.0, sc: 1, sep: 1, word: 0.15, tint: 0xe0a24a, glow: 0.7, beam: 0.3, bx: 0.35, floor: 0.8, ring: 0.2, dust: 0.9, dim: 0.34, cam: [0, 1.4, 15] },
-    violations:{ lx: -4, ly: 1.6, lz: -6, rx: 0.2, ry: 1.4, sc: 0.9, sep: 0.6, word: 0.1, tint: 0xb8913d, glow: 0.5, beam: 0.2, bx: -0.3, floor: 0.7, ring: 0.1, dust: 0.7, dim: 0.32, cam: [0, 1.4, 15] },
-    compare:  { lx: 0, ly: 2.8, lz: -8, rx: 0.3, ry: 0, sc: 1.1, sep: 0, word: 1, tint: 0xd1a743, glow: 0.8, beam: 0.6, bx: 0, floor: 0.9, ring: 0.4, dust: 0.8, dim: 0.36, cam: [0, 1.6, 15] },
-    ops:      { lx: 2.6, ly: -1.2, lz: -2, rx: -1.12, ry: -0.12, sc: 1.15, sep: 0, word: 1, tint: 0xa8957a, glow: 0.5, beam: 0.2, bx: 0.2, floor: 0.4, ring: 0, dust: 0.6, dim: 0.5, cam: [0, 1.0, 14] },
-    team:     { lx: -3.8, ly: 1.0, lz: -6, rx: 0, ry: 0.7, sc: 1.2, sep: 1, word: 0, tint: 0xd1a743, glow: 0.6, beam: 0.4, bx: -0.3, floor: 0.8, ring: 0.3, dust: 0.9, dim: 0.32, cam: [0, 1.4, 15] },
-    fac:      { lx: 4, ly: 1.2, lz: -6, rx: 0, ry: -0.7, sc: 1.1, sep: 1, word: 0, tint: 0xc28a35, glow: 0.6, beam: 0.3, bx: 0.3, floor: 0.8, ring: 0.3, dust: 0.9, dim: 0.32, cam: [0, 1.4, 15] },
-    achieve:  { lx: 0, ly: 1.8, lz: -6, rx: 0.05, ry: 0.15, sc: 1.1, sep: 0, word: 1, tint: 0xf0c060, glow: 1.1, beam: 0.8, bx: 0, floor: 1, ring: 0.8, dust: 1.2, dim: 0.42, cam: [0, 1.3, 15] },
-    next:     { lx: -3.2, ly: 0.8, lz: -5, rx: 0, ry: 0.5, sc: 1, sep: 0.5, word: 0.6, tint: 0xc9963a, glow: 0.6, beam: 0.4, bx: -0.2, floor: 0.9, ring: 0.3, dust: 0.9, dim: 0.36, cam: [0, 1.3, 15] },
-    end:      { lx: 0, ly: 2.1, lz: -1, rx: 0, ry: 0, sc: 0.85, sep: 0, word: 1, tint: 0xd1a743, glow: 1.2, beam: 1, bx: 0, floor: 1, ring: 0.9, dust: 1.2, dim: 1, cam: [0, 1.6, 16.5] }
+    hero:     { lx: -3.7, ly: 0.15, lz: 0, rx: 0, ry: 0.38, sc: 0.72, sep: 0, word: 1, tint: 0xc9963a, glow: 1, beam: 1, bx: -0.26, floor: 1, ring: 0.5, dust: 0.9, dim: 1, cam: [1.6, 1.0, 15] },
+    summary:  { lx: -7.2, ly: 3.4, lz: -11, rx: 0.15, ry: 0.6, sc: 0.85, sep: 0, word: 1, tint: 0xb98a35, glow: 0.6, beam: 0.4, bx: -0.35, floor: 0.9, ring: 0.2, dust: 0.7, dim: 0.26, cam: [0, 1.2, 15] },
+    ride:     { lx: -7.2, ly: 3.4, lz: -11, rx: 0.15, ry: 0.9, sc: 1, sep: 1, word: 0.15, tint: 0xc9a45e, glow: 0.55, beam: 0.3, bx: -0.38, floor: 0.8, ring: 0.15, dust: 0.8, dim: 0.26, cam: [0, 1.4, 15] },
+    revenue:  { lx: -7.2, ly: 3.4, lz: -11, rx: 0.15, ry: 1.1, sc: 1, sep: 1, word: 0.15, tint: 0xc98e3c, glow: 0.6, beam: 0.3, bx: -0.38, floor: 0.8, ring: 0.15, dust: 0.8, dim: 0.24, cam: [0, 1.4, 15] },
+    violations:{ lx: -7.2, ly: 3.4, lz: -11, rx: 0.15, ry: 1.5, sc: 0.9, sep: 0.6, word: 0.1, tint: 0xa8823a, glow: 0.5, beam: 0.2, bx: -0.36, floor: 0.7, ring: 0.1, dust: 0.7, dim: 0.24, cam: [0, 1.4, 15] },
+    compare:  { lx: -7.2, ly: 3.4, lz: -11, rx: 0.15, ry: 0.5, sc: 1.05, sep: 0, word: 1, tint: 0xb98a35, glow: 0.6, beam: 0.5, bx: -0.34, floor: 0.9, ring: 0.3, dust: 0.7, dim: 0.26, cam: [0, 1.6, 15] },
+    ops:      { lx: -7.2, ly: 3.4, lz: -11, rx: 0.15, ry: -0.12, sc: 1.1, sep: 0, word: 1, tint: 0x9c8a70, glow: 0.45, beam: 0.2, bx: -0.2, floor: 0.4, ring: 0, dust: 0.5, dim: 0.34, cam: [0, 1.0, 14] },
+    team:     { lx: -7.2, ly: 3.4, lz: -11, rx: 0.15, ry: 0.7, sc: 1.15, sep: 1, word: 0, tint: 0xb98a35, glow: 0.5, beam: 0.35, bx: -0.36, floor: 0.8, ring: 0.2, dust: 0.8, dim: 0.24, cam: [0, 1.4, 15] },
+    fac:      { lx: -7.2, ly: 3.4, lz: -11, rx: 0.15, ry: 1.0, sc: 1.05, sep: 1, word: 0, tint: 0xad7c30, glow: 0.5, beam: 0.3, bx: -0.36, floor: 0.8, ring: 0.2, dust: 0.8, dim: 0.24, cam: [0, 1.4, 15] },
+    achieve:  { lx: -7.2, ly: 3.4, lz: -11, rx: 0.15, ry: 0.4, sc: 1.05, sep: 0, word: 1, tint: 0xd1a743, glow: 0.8, beam: 0.6, bx: -0.34, floor: 1, ring: 0.5, dust: 1, dim: 0.28, cam: [0, 1.3, 15] },
+    next:     { lx: -7.2, ly: 3.4, lz: -11, rx: 0.15, ry: 0.6, sc: 1, sep: 0.5, word: 0.6, tint: 0xb98a35, glow: 0.5, beam: 0.35, bx: -0.36, floor: 0.9, ring: 0.2, dust: 0.8, dim: 0.26, cam: [0, 1.3, 15] },
+    end:      { lx: 0, ly: 2.1, lz: -1, rx: 0, ry: 0, sc: 0.85, sep: 0, word: 1, tint: 0xc9963a, glow: 1.1, beam: 1, bx: 0, floor: 1, ring: 0.7, dust: 1.1, dim: 1, cam: [0, 1.6, 16.5] }
   };
   const KEYS = ['lx', 'ly', 'lz', 'rx', 'ry', 'sc', 'sep', 'word', 'glow', 'beam', 'bx', 'floor', 'ring', 'dust', 'dim'];
   const cur = {}, tgt = {}; const tintCur = new THREE.Color(KF.hero.tint), tintTgt = new THREE.Color(), camCur = new THREE.Vector3(...KF.hero.cam), camTgt = new THREE.Vector3();
@@ -318,7 +318,7 @@
     // camera with pointer parallax
     camera.position.set(camCur.x + pointer.nx * 0.6, camCur.y + pointer.ny * 0.35, camCur.z);
     camera.lookAt(logo.position.x * 0.25, 0.1, -2);
-    canvas.style.opacity = cur.dim.toFixed(3);
+    canvas.style.opacity = (cur.dim * (small && cur.dim < 0.9 ? 0.6 : 1)).toFixed(3);
 
     renderer.render(scene, camera);
     if (!reduce || drag.on) requestAnimationFrame(frame);
