@@ -76,7 +76,7 @@
       new ResizeObserver(() => ch.resize()).observe(el); });
   }
   function totals() {
-    const { a, b, lab } = PER[S.per], ra = Math.max(a, ra0);
+    const { a, b, span: lab } = PER[S.per], ra = Math.max(a, ra0);
     const p = sum(rd.prev, a, b), c = sum(rd.curr, a, b);
     $('#t-ride').innerHTML = `<span>${R.year} (${lab})<b>${f(c)}</b></span><span>${R.prevYear} (${lab})<b>${f(p)}</b></span><span>النمو<b class="up">${pct(c / p - 1)}</b></span>` + (S.per === 'all' ? `<span>${R.prevYear} السنة كاملة<b>${f(r25full)}</b></span>` : '');
     const A = sum(rv.actual, a, b), T = sum(rv.target, a, b), x5 = sum(rv.prevActual, ra, b), x6 = sum(rv.actual, ra, b);

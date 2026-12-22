@@ -9,9 +9,9 @@
   const cum = a => { let t = 0; return a.map(v => v == null ? null : (t += v)); };
   const firstPrevRev = R.revenue.prevActual.findIndex(v => v != null); // 3 = April
   const PER = {
-    all: { a: 0, b: LM, show: 12, lab: 'يناير إلى نوفمبر', note: 'ديسمبر 2026 غير متوفر بعد' },
-    h1: { a: 0, b: 6, show: 6, lab: 'النصف الأول', note: 'يناير إلى يونيو' },
-    h2: { a: 6, b: LM, show: LM, lab: 'يوليو إلى نوفمبر', note: 'يوليو إلى نوفمبر' }
+    all: { a: 0, b: LM, show: 12, lab: String(R.year), span: 'حتى ' + M[LM - 1], note: 'بيانات ' + R.year + ' حتى ' + M[LM - 1] + '، وديسمبر لم يكتمل بعد' },
+    h1: { a: 0, b: 6, show: 6, lab: 'النصف الأول', span: 'النصف الأول', note: 'يناير إلى يونيو' },
+    h2: { a: 6, b: LM, show: LM, lab: 'النصف الثاني', span: 'النصف الثاني', note: 'يوليو إلى ' + M[LM - 1] + '، وديسمبر لم يكتمل بعد' }
   };
   const rng = (a, b) => M[a] + ' إلى ' + M[b - 1];
   const S = { per: 'all', rmode: 'm', vmode: 'm', rvm: 't', nmode: 'n', fb: -1 };
@@ -82,7 +82,7 @@
   };
   /* annual comparison — three panels */
   B['c-ann'] = () => {
-    const { a, b, lab } = PER[S.per], ra = Math.max(a, firstPrevRev), nar = innerWidth < 760, full = S.per === 'all';
+    const { a, b, span: lab } = PER[S.per], ra = Math.max(a, firstPrevRev), nar = innerWidth < 760, full = S.per === 'all';
     const P = [{ t: 'إجمالي الركاب', u: ' راكب', c: [`2025 (${lab})`, `2026 (${lab})`], v: [sum(R.ridership.prev, a, b), sum(R.ridership.curr, a, b)] },
       { t: 'الإيراد الفعلي (ريال)', u: ' ريال', c: [`2025 (${rng(ra, b)})`, `2026 (${rng(ra, b)})`], v: [sum(R.revenue.prevActual, ra, b), sum(R.revenue.actual, ra, b)] },
       { t: 'قيمة المخالفات (ريال)', u: ' ريال', c: [`2025 (${lab})`, `2026 (${lab})`], v: [sum(R.violations.prev, a, b), sum(R.violations.curr, a, b)] }];
