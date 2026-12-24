@@ -17,6 +17,12 @@
   const zeroMonths = M.slice(0, LM).filter((m, i) => vi.curr[i] === 0);
 
   /* ---------- static text ---------- */
+  // texts that follow the data, so an uploaded workbook keeps them true
+  const vDrop = Math.round((1 - v26 / v25) * 100);
+  $('#heroP').textContent = (r26 > r25full ? `سنة تجاوز فيها عدد الركاب حصيلة عام ${R.prevYear} كاملاً` : `سنة نما فيها عدد الركاب ${((r26 / r25 - 1) * 100).toFixed(1)}٪ عن ${R.prevYear}`) + (v26 < v25 ? `، وانخفضت فيها قيمة المخالفات ${vDrop}٪.` : '.');
+  // if a workbook for another year was loaded, move the year labels written in the page
+  if (R.year !== 2026) { const map = { '2027': String(R.year + 1), '2026': String(R.year), '2025': String(R.prevYear) };
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (/202[567]/.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(/202[567]/g, m => map[m]); }
   $('#org').textContent = R.org + ' · العرض السنوي'; $('#topyr').textContent = 'العرض السنوي ' + R.year; $('#yearTxt').textContent = 'لعام ' + R.year;
   $('#rideBig').dataset.to = r26;
   $('#rideH').textContent = `نمو ${((r26 / r25 - 1) * 100).toFixed(1)}٪ عن الفترة نفسها من ${R.prevYear}، بزيادة ${f(r26 - r25)} راكب`;
